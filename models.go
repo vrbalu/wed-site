@@ -9,13 +9,15 @@ type Invitation struct {
 	Code       string
 	CoupleName string
 	Email      string
+	Guests     []string
 }
 
 // Guest represents one guest on an invitation.
 type Guest struct {
-	Name      string
-	Attending bool
-	Allergies string
+	Name       string
+	Attending  bool
+	Allergies  string
+	ArrivalDay string
 }
 
 // RSVP stores the full response for a single invitation code.
@@ -49,10 +51,19 @@ type AdminData struct {
 	AttendingCouples int
 	AttendingGuests  int
 	Rows             []AdminRow
+	Error            string
 }
 
 // AdminRow groups a single invitation with its optional RSVP response.
 type AdminRow struct {
 	Invitation Invitation
 	RSVP       *RSVP
+	Guests     []AdminGuest
+}
+
+type AdminGuest struct {
+	Name       string
+	Attending  bool
+	Allergies  string
+	ArrivalDay string
 }

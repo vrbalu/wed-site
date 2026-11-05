@@ -14,6 +14,7 @@ import (
 var tmpl = template.Must(
 	template.New("").Funcs(template.FuncMap{
 		"invitationGuestNames": invitationGuestNames,
+		"greetingName":         greetingName,
 	}).ParseGlob("templates/*.html"),
 )
 
@@ -80,6 +81,8 @@ func renderGuestPage(
 		data.Error = data.Text.InvalidInvitation
 	case errorAllergies:
 		data.Error = data.Text.ErrorAllergies
+	case errorArrival:
+		data.Error = data.Text.ErrorArrival
 	case errorAccommodation:
 		data.Error = data.Text.ErrorAccommodation
 	case errorMessage:

@@ -75,11 +75,24 @@ For this demo, the password is:
 change-me
 ```
 
-For a real deployment, set:
+The app loads a local `.env` file at startup. Copy `.env.example` to `.env` and set `ADMIN_PASSWORD` there, or provide it through your host's environment/secrets manager. Values already present in the process environment take precedence.
 
-```bash
-export ADMIN_PASSWORD="a-long-random-password"
+Do not commit `.env`; it is gitignored.
+
+### RSVP email notifications
+
+The app can send a plain-text email to the host after each RSVP submission or update. Set these values in `.env` or your host's environment:
+
+```dotenv
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=your-smtp-username
+SMTP_PASSWORD=your-provider-app-password
+SMTP_FROM="Wedding RSVP <rsvp@example.com>"
+RSVP_NOTIFICATION_TO=host@example.com
 ```
+
+`SMTP_PORT` defaults to `587`. The SMTP server must support STARTTLS; credentials are sent only after TLS is established. `SMTP_USERNAME` and `SMTP_PASSWORD` must either both be set or both be omitted. `RSVP_NOTIFICATION_TO` may contain multiple comma-separated email addresses. Leave all SMTP variables unset to disable notifications. If delivery fails, the RSVP remains saved and the error is written to the app log.
 
 ## Tailwind
 

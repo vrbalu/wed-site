@@ -4,9 +4,15 @@ import (
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	if err := loadDotEnv(".env"); err != nil {
+		log.Fatalf("load .env: %v", err)
+	}
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", landingHandler)
@@ -30,4 +36,11 @@ func main() {
 	log.Fatal(
 		http.ListenAndServe(":"+port, mux),
 	)
+}
+
+func loadDotEnv(path string) error {
+	if err := godotenv.Load(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }

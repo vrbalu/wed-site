@@ -16,6 +16,7 @@ const (
 const (
 	errorInvalidInvitation = "invalid_invitation"
 	errorAllergies         = "allergies"
+	errorArrival           = "arrival"
 	errorAccommodation     = "accommodation"
 	errorMessage           = "message"
 	errorSave              = "save"
@@ -39,6 +40,7 @@ type Translation struct {
 	DateRange                string
 	WeekendTitle             string
 	WeekendIntro             string
+	WeekendIntroSingle       string
 	AddCalendar              string
 	CalendarTitle            string
 	CalendarDescription      string
@@ -66,14 +68,20 @@ type Translation struct {
 	Witnesses                string
 	WitnessNames             string
 	Invited                  string
+	InvitedSingle            string
 	GreetingPrefix           string
+	GreetingSinglePrefix     string
 	NameSeparator            string
 	GreetingSuffix           string
 	ReservedSingle           string
 	ReservedDual             string
 	ReservedMultiple         string
 	GuestJoinPrompt          string
+	GuestJoinPromptSingle    string
 	Coming                   string
+	ArrivalDay               string
+	Friday                   string
+	Saturday                 string
 	Allergies                string
 	AllergyPlaceholder       string
 	AccommodationOwn         string
@@ -85,6 +93,7 @@ type Translation struct {
 	SendRSVP                 string
 	InvitationLabel          string
 	ErrorAllergies           string
+	ErrorArrival             string
 	ErrorAccommodation       string
 	ErrorMessage             string
 	ErrorSave                string
@@ -126,6 +135,13 @@ func translationsFor(language Language) Translation {
 	return translations[languageEnglish]
 }
 
+func greetingName(name string, language Language) string {
+	if language == languageCzech && strings.HasSuffix(name, "a") {
+		return strings.TrimSuffix(name, "a") + "o"
+	}
+	return name
+}
+
 var translations = map[Language]Translation{
 	languageEnglish: {
 		LogoAlt:                  "Animated Luky and Lelaina wedding logo",
@@ -145,6 +161,7 @@ var translations = map[Language]Translation{
 		DateRange:                "27–29 August 2027",
 		WeekendTitle:             "A weekend together",
 		WeekendIntro:             "We can't wait to celebrate with you in Újezd. The venue is ours from Friday through Sunday.",
+		WeekendIntroSingle:       "We can't wait to celebrate with you in Újezd. The venue is ours from Friday through Sunday.",
 		AddCalendar:              "Add to calendar",
 		CalendarTitle:            "Luky and Lelaina's Wedding",
 		CalendarDescription:      "Ceremony at 11:00 local time.",
@@ -172,14 +189,20 @@ var translations = map[Language]Translation{
 		Witnesses:                "Our witnesses",
 		WitnessNames:             "Honzí and Anna",
 		Invited:                  "You're invited",
+		InvitedSingle:            "You're invited",
 		GreetingPrefix:           "Dear",
+		GreetingSinglePrefix:     "Dear",
 		NameSeparator:            " & ",
 		GreetingSuffix:           ",",
 		ReservedSingle:           "We have reserved %d seat for you.",
 		ReservedDual:             "We have reserved %d seats for you.",
 		ReservedMultiple:         "We have reserved %d seats for you.",
 		GuestJoinPrompt:          "Let us know who can join us.",
+		GuestJoinPromptSingle:    "Let us know if you can join us.",
 		Coming:                   "Coming",
+		ArrivalDay:               "Arrival day",
+		Friday:                   "Friday",
+		Saturday:                 "Saturday",
 		Allergies:                "Allergies or dietary needs",
 		AllergyPlaceholder:       "e.g. nuts, gluten...",
 		AccommodationOwn:         "I'll arrange my own accommodation",
@@ -191,6 +214,7 @@ var translations = map[Language]Translation{
 		SendRSVP:                 "Send my RSVP",
 		InvitationLabel:          "Invitation:",
 		ErrorAllergies:           "Please keep each guest's allergy note reasonably short.",
+		ErrorArrival:             "Please choose whether each attending guest will arrive on Friday or Saturday.",
 		ErrorAccommodation:       "Please tell us how you would like to handle accommodation.",
 		ErrorMessage:             "Please keep your message reasonably short.",
 		ErrorSave:                "There was a problem saving your RSVP. Please try again.",
@@ -219,6 +243,7 @@ var translations = map[Language]Translation{
 		DateRange:                "27.–29. srpna 2027",
 		WeekendTitle:             "Společný víkend",
 		WeekendIntro:             "Těšíme se, že s vámi oslavíme naši svatbu v Újezdě. Statek máme od pátku do neděle.",
+		WeekendIntroSingle:       "Těšíme se, že s vámi oslavíme naši svatbu v Újezdě. Statek máme od pátku do neděle.",
 		AddCalendar:              "Přidat do kalendáře",
 		CalendarTitle:            "Svatba Lukyho a Lelainy",
 		CalendarDescription:      "Obřad začíná v 11:00 místního času.",
@@ -246,14 +271,20 @@ var translations = map[Language]Translation{
 		Witnesses:                "Svědkové",
 		WitnessNames:             "Honzí a Anna",
 		Invited:                  "Srdečně vás zveme",
+		InvitedSingle:            "Srdečně tě zveme",
 		GreetingPrefix:           "Milí",
+		GreetingSinglePrefix:     "Milá",
 		NameSeparator:            " a ",
 		GreetingSuffix:           "!",
-		ReservedSingle:           "Máme pro vás rezervováno %d místo.",
+		ReservedSingle:           "Máme pro tebe rezervováno %d místo.",
 		ReservedDual:             "Máme pro vás rezervována %d místa.",
 		ReservedMultiple:         "Máme pro vás rezervováno %d míst.",
 		GuestJoinPrompt:          "Dejte nám vědět, kdo se může přidat.",
+		GuestJoinPromptSingle:    "Dej nám vědět, jestli se můžeš přidat.",
 		Coming:                   "Dorazím",
+		ArrivalDay:               "Den příjezdu",
+		Friday:                   "Pátek",
+		Saturday:                 "Sobota",
 		Allergies:                "Alergie a stravovací omezení",
 		AllergyPlaceholder:       "např. ořechy, lepek...",
 		AccommodationOwn:         "Ubytování si zařídím sám/sama",
@@ -265,6 +296,7 @@ var translations = map[Language]Translation{
 		SendRSVP:                 "Odeslat odpověď",
 		InvitationLabel:          "Pozvánka:",
 		ErrorAllergies:           "Prosíme o stručný popis stravovacích požadavků každého hosta.",
+		ErrorArrival:             "Vyberte prosím, zda každý host přijede v pátek, nebo v sobotu.",
 		ErrorAccommodation:       "Prosíme, vyberte, jak chcete řešit ubytování.",
 		ErrorMessage:             "Prosíme, zkraťte svou zprávu.",
 		ErrorSave:                "Odpověď se nepodařilo uložit. Zkuste to prosím znovu.",
@@ -293,6 +325,7 @@ var translations = map[Language]Translation{
 		DateRange:                "27.–29. August 2027",
 		WeekendTitle:             "Ein Wochenende zusammen",
 		WeekendIntro:             "Wir freuen uns darauf, mit euch in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
+		WeekendIntroSingle:       "Wir freuen uns darauf, mit dir in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
 		AddCalendar:              "Zum Kalender hinzufügen",
 		CalendarTitle:            "Hochzeit von Luky und Lelaina",
 		CalendarDescription:      "Die Trauung beginnt um 11:00 Uhr Ortszeit.",
@@ -320,14 +353,20 @@ var translations = map[Language]Translation{
 		Witnesses:                "Unsere Trauzeugen",
 		WitnessNames:             "Honzí und Anna",
 		Invited:                  "Ihr seid eingeladen",
+		InvitedSingle:            "Du bist eingeladen",
 		GreetingPrefix:           "Liebe",
+		GreetingSinglePrefix:     "Liebe",
 		NameSeparator:            " & ",
 		GreetingSuffix:           ",",
-		ReservedSingle:           "Wir haben %d Platz für euch reserviert.",
+		ReservedSingle:           "Wir haben %d Platz für dich reserviert.",
 		ReservedDual:             "Wir haben %d Plätze für euch reserviert.",
 		ReservedMultiple:         "Wir haben %d Plätze für euch reserviert.",
 		GuestJoinPrompt:          "Gebt uns Bescheid, wer mit uns feiern kann.",
+		GuestJoinPromptSingle:    "Sag uns Bescheid, ob du mit uns feiern kannst.",
 		Coming:                   "Ich komme",
+		ArrivalDay:               "Anreisetag",
+		Friday:                   "Freitag",
+		Saturday:                 "Samstag",
 		Allergies:                "Allergien oder Ernährungswünsche",
 		AllergyPlaceholder:       "z. B. Nüsse, Gluten ...",
 		AccommodationOwn:         "Ich kümmere mich selbst um eine Unterkunft",
@@ -339,6 +378,7 @@ var translations = map[Language]Translation{
 		SendRSVP:                 "Rückmeldung senden",
 		InvitationLabel:          "Einladung:",
 		ErrorAllergies:           "Bitte haltet die Angaben zu Allergien und Ernährungswünschen kurz.",
+		ErrorArrival:             "Bitte wählt aus, ob jeder teilnehmende Gast am Freitag oder Samstag anreist.",
 		ErrorAccommodation:       "Bitte gebt an, wie ihr die Unterkunft organisieren möchtet.",
 		ErrorMessage:             "Bitte haltet eure Nachricht kurz.",
 		ErrorSave:                "Eure Rückmeldung konnte nicht gespeichert werden. Bitte versucht es erneut.",

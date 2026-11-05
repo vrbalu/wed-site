@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -166,6 +167,19 @@ func submitRSVP(
 	for i, guestName := range guestNames {
 		attendingValue := r.FormValue(fmt.Sprintf("guest_%d_attending", i))
 		attending := attendingValue == guestName
+		arrivalDay := strings.TrimSpace(r.FormValue(fmt.Sprintf("guest_%d_arrival_day", i)))
+		if attending && arrivalDay != "friday" && arrivalDay != "saturday" {
+			renderGuestPage(
+				w,
+				r,
+				"rsvp.html",
+				PageData{
+					Invitation: &invitation,
+					ErrorKey:   errorArrival,
+				},
+			)
+			return
+		}
 		allergies := strings.TrimSpace(
 			r.FormValue(fmt.Sprintf("guest_%d_allergies", i)),
 		)
@@ -193,9 +207,10 @@ func submitRSVP(
 		}
 
 		guests = append(guests, Guest{
-			Name:      guestName,
-			Attending: attending,
-			Allergies: allergies,
+			Name:       guestName,
+			Attending:  attending,
+			Allergies:  allergies,
+			ArrivalDay: arrivalDay,
 		})
 	}
 
@@ -269,6 +284,9 @@ func submitRSVP(
 	storeMu.Lock()
 	rsvpStore[invitation.Code] = rsvp
 	storeMu.Unlock()
+	if err := rsvpEmailNotifier(rsvp); err != nil {
+		log.Printf("send RSVP email notification: %v", err)
+	}
 
 	renderGuestPage(
 		w,
@@ -365,9 +383,32 @@ func adminHandler(
 		return
 	}
 
+	if r.Method == http.MethodPost {
+		if err := r.ParseForm(); err != nil {
+			http.Error(w, "Invalid form submission", http.StatusBadRequest)
+			return
+		}
+		if err := handleAdminAction(r); err != nil {
+			renderAdmin(w, err.Error())
+			return
+		}
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", "GET, POST")
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	renderAdmin(w, "")
+}
+
+func renderAdmin(w http.ResponseWriter, adminError string) {
+
 	invitations = repo.ListInvitations()
 	data := AdminData{
 		TotalInvitations: len(invitations),
+		Error:            adminError,
 	}
 
 	for _, invitation := range invitations {
@@ -379,12 +420,31 @@ func adminHandler(
 			data.Responses++
 			copy := rsvp
 			row.RSVP = &copy
+		}
 
-			if rsvp.Attending {
+		responseGuests := map[string]Guest{}
+		if row.RSVP != nil {
+			for _, guest := range row.RSVP.Guests {
+				responseGuests[guest.Name] = guest
+			}
+		}
+		for _, name := range invitation.Guests {
+			guest := AdminGuest{Name: name}
+			if response, ok := responseGuests[name]; ok {
+				guest.Attending = response.Attending
+				guest.Allergies = response.Allergies
+				guest.ArrivalDay = response.ArrivalDay
+			}
+			row.Guests = append(row.Guests, guest)
+		}
+
+		if row.RSVP != nil {
+
+			if row.RSVP.Attending {
 				data.AttendingCouples++
 			}
 
-			for _, guest := range rsvp.Guests {
+			for _, guest := range row.RSVP.Guests {
 				if guest.Attending {
 					data.AttendingGuests++
 				}
@@ -402,6 +462,167 @@ func adminHandler(
 		"admin.html",
 		data,
 	)
+}
+
+func handleAdminAction(r *http.Request) error {
+	switch r.FormValue("action") {
+	case "create":
+		invitation, err := invitationFromForm(r)
+		if err != nil {
+			return err
+		}
+		return repo.SaveInvitation(invitation)
+
+	case "update":
+		invitation, err := invitationFromForm(r)
+		if err != nil {
+			return err
+		}
+		oldCode := normalizeCode(r.FormValue("old_code"))
+		if oldCode == "" {
+			return fmt.Errorf("The original invitation code is required.")
+		}
+		var response *RSVP
+		if r.FormValue("has_response") == "1" {
+			responseGuests := make([]Guest, 0, len(invitation.Guests))
+			for i := 0; ; i++ {
+				formName, exists := r.Form[fmt.Sprintf("guest_name_%d", i)]
+				if !exists {
+					break
+				}
+				name := strings.TrimSpace(formName[0])
+				if name == "" {
+					continue
+				}
+				guestAllergies := strings.TrimSpace(r.FormValue(fmt.Sprintf("guest_allergies_%d", i)))
+				if len(guestAllergies) > 500 {
+					return fmt.Errorf("Allergies must be 500 characters or fewer.")
+				}
+				arrivalDay := strings.TrimSpace(r.FormValue(fmt.Sprintf("guest_arrival_day_%d", i)))
+				if arrivalDay != "" && arrivalDay != "friday" && arrivalDay != "saturday" {
+					return fmt.Errorf("Choose a valid guest arrival day.")
+				}
+				responseGuests = append(responseGuests, Guest{
+					Name:       name,
+					Attending:  r.FormValue(fmt.Sprintf("guest_attending_%d", i)) == "1",
+					Allergies:  guestAllergies,
+					ArrivalDay: arrivalDay,
+				})
+			}
+
+			guests := make([]Guest, 0, len(invitation.Guests))
+			attendingCount := 0
+			anyAttending := false
+			allergies := make([]string, 0, len(invitation.Guests))
+			for i, name := range invitation.Guests {
+				guest := Guest{Name: name}
+				if i < len(responseGuests) {
+					guest = responseGuests[i]
+					guest.Name = name
+				}
+				if guest.Attending {
+					attendingCount++
+					anyAttending = true
+				}
+				if guest.Allergies != "" {
+					allergies = append(allergies, name+": "+guest.Allergies)
+				}
+				guests = append(guests, guest)
+			}
+			accommodation := strings.TrimSpace(r.FormValue("accommodation"))
+			if accommodation != "" && accommodation != "I will organise myself" && accommodation != "If you find me place, it will be awsome!" {
+				return fmt.Errorf("Choose a valid accommodation response.")
+			}
+			message := strings.TrimSpace(r.FormValue("message"))
+			if len(message) > 1000 {
+				return fmt.Errorf("Messages must be 1,000 characters or fewer.")
+			}
+			response = &RSVP{
+				Code:          invitation.Code,
+				CoupleName:    invitation.CoupleName,
+				Attending:     anyAttending,
+				GuestCount:    attendingCount,
+				Accommodation: accommodation,
+				Allergies:     strings.Join(allergies, "; "),
+				Message:       message,
+				SubmittedAt:   time.Now(),
+				Guests:        guests,
+			}
+		}
+		if err := repo.UpdateInvitation(oldCode, invitation); err != nil {
+			return err
+		}
+		if response == nil {
+			return repo.DeleteRSVP(invitation.Code)
+		}
+		return repo.SaveRSVP(*response)
+
+	case "delete":
+		code := normalizeCode(r.FormValue("code"))
+		if code == "" {
+			return fmt.Errorf("The invitation code is required.")
+		}
+		return repo.DeleteInvitation(code)
+
+	default:
+		return fmt.Errorf("Unknown admin action.")
+	}
+}
+
+func invitationFromForm(r *http.Request) (Invitation, error) {
+	invitation := Invitation{
+		Code:       normalizeCode(r.FormValue("code")),
+		CoupleName: strings.TrimSpace(r.FormValue("couple_name")),
+		Email:      strings.TrimSpace(r.FormValue("email")),
+	}
+	if invitation.Code == "" || invitation.CoupleName == "" {
+		return Invitation{}, fmt.Errorf("Invitation code and name are required.")
+	}
+	if len(invitation.Code) > 80 || len(invitation.CoupleName) > 200 || len(invitation.Email) > 254 {
+		return Invitation{}, fmt.Errorf("Invitation code, name, or email is too long.")
+	}
+	for _, character := range invitation.Code {
+		if (character < 'A' || character > 'Z') && (character < '0' || character > '9') && character != '-' {
+			return Invitation{}, fmt.Errorf("Invitation codes may contain only letters, numbers, and hyphens.")
+		}
+	}
+
+	if r.FormValue("action") == "update" {
+		for i := 0; ; i++ {
+			name, exists := r.Form[fmt.Sprintf("guest_name_%d", i)]
+			if !exists {
+				break
+			}
+			guestName := strings.TrimSpace(name[0])
+			if guestName != "" {
+				invitation.Guests = append(invitation.Guests, guestName)
+			}
+		}
+	}
+	for _, guestName := range strings.Split(r.FormValue("new_guests"), "\n") {
+		guestName = strings.TrimSpace(guestName)
+		if guestName != "" {
+			invitation.Guests = append(invitation.Guests, guestName)
+		}
+	}
+	if r.FormValue("action") == "create" {
+		invitation.Guests = nil
+		for _, guestName := range strings.Split(r.FormValue("guests"), "\n") {
+			guestName = strings.TrimSpace(guestName)
+			if guestName != "" {
+				invitation.Guests = append(invitation.Guests, guestName)
+			}
+		}
+	}
+	if len(invitation.Guests) == 0 || len(invitation.Guests) > 20 {
+		return Invitation{}, fmt.Errorf("Add between 1 and 20 guests to the invitation.")
+	}
+	for _, guestName := range invitation.Guests {
+		if len(guestName) > 120 {
+			return Invitation{}, fmt.Errorf("Guest names must be 120 characters or fewer.")
+		}
+	}
+	return invitation, nil
 }
 
 // --------------------------------------------------
@@ -436,12 +657,23 @@ func getInvitation(
 func invitationGuestNames(
 	invitation Invitation,
 ) []string {
+	result := make([]string, 0, len(invitation.Guests))
+	for _, guestName := range invitation.Guests {
+		name := strings.TrimSpace(guestName)
+		if name != "" {
+			result = append(result, name)
+		}
+	}
+	if len(result) > 0 {
+		return result
+	}
+
 	parts := strings.Split(invitation.CoupleName, "&")
 	if len(parts) == 1 {
 		parts = strings.Split(invitation.CoupleName, "and")
 	}
 
-	result := make([]string, 0, 2)
+	result = make([]string, 0, 2)
 	for _, part := range parts {
 		name := strings.TrimSpace(part)
 		if name != "" {
