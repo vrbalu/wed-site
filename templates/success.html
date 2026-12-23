@@ -15,11 +15,12 @@
   </style>
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-800">
+  <main>
   <section class="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#d7eee4] via-[#f3f8f5] to-[#eef4e9] px-6 py-16">
     <div class="max-w-xl text-center">
-      <div class="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-full bg-[#c6e5d8] text-2xl text-[#356f60]">♥</div>
+      <div aria-hidden="true" class="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-full bg-[#c6e5d8] text-2xl text-[#356f60]">♥</div>
       <p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#356f60]">{{ .Text.RSVPReceived }}</p>
-      <h1 class="font-display mt-3 text-5xl text-stone-900">
+      <h1 class="font-display mt-3 text-4xl text-stone-900 sm:text-5xl">
         {{ if .Invitation }}{{ printf .Text.ThankYouCouple .Invitation.CoupleName }}{{ else }}{{ .Text.ThankYou }}{{ end }}
       </h1>
 
@@ -38,6 +39,7 @@
       {{ end }}
     </div>
   </section>
+  </main>
 </body>
 </html>
 {{ end }}

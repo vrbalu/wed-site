@@ -16,10 +16,12 @@
   </style>
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-800">
+  <a href="#rsvp" class="sr-only fixed left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-semibold text-stone-900 shadow-lg focus:not-sr-only focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]">{{ .Text.SkipToRSVP }}</a>
+  <main>
   <header class="bg-gradient-to-br from-[#d7eee4] via-[#f3f8f5] to-[#eef4e9] px-5 py-12 md:py-16">
     <div class="mx-auto max-w-3xl text-center">
-        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#356f60]">{{ if eq (len $guestNames) 1 }}{{ .Text.InvitedSingle }}{{ else }}{{ .Text.Invited }}{{ end }}</p>
-        <h1 class="font-display mt-3 text-5xl text-stone-900 md:text-6xl">Luky &amp; Lelaina</h1>
+        <p class="text-sm font-semibold uppercase tracking-[0.12em] text-[#356f60] sm:tracking-[0.3em]">{{ if eq (len $guestNames) 1 }}{{ .Text.InvitedSingle }}{{ else }}{{ .Text.Invited }}{{ end }}</p>
+        <h1 class="font-display mt-3 text-4xl text-stone-900 sm:text-5xl md:text-6xl">Luky &amp; Lelaina</h1>
         <p class="mt-4 text-lg font-medium text-stone-700">{{ if eq (len $guestNames) 1 }}{{ .Text.GreetingSinglePrefix }} {{ greetingName (index $guestNames 0) .Language }}{{ else }}{{ .Text.GreetingPrefix }} {{ guestNameList $guestNames .Language }}{{ end }}{{ .Text.GreetingSuffix }}</p>
         <p class="mt-2 text-stone-600">{{ if eq (len $guestNames) 1 }}{{ .Text.ReservedSingle }}{{ else }}{{ .Text.ReservedMultiple }}{{ end }}</p>
     </div>
@@ -37,32 +39,32 @@
     </div>
   </section>
 
-  <section id="rsvp" aria-labelledby="rsvp-title" class="scroll-mt-6 bg-[#e2f1e9] px-5 py-12 md:py-16">
+  <section id="rsvp" tabindex="-1" aria-labelledby="rsvp-title" class="scroll-mt-6 bg-[#e2f1e9] px-5 py-12 md:py-16">
     <div class="mx-auto max-w-3xl">
       {{ if .Error }}
-      <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-700">
+      <div role="alert" aria-live="assertive" class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-700">
         {{ .Error }}
       </div>
       {{ end }}
 
-      <form action="/rsvp" method="POST" class="space-y-8 rounded-3xl border border-stone-100 bg-white p-7 shadow-xl md:p-10">
+      <form action="/rsvp" method="POST" class="space-y-8 rounded-3xl border border-stone-100 bg-white p-5 text-center shadow-xl sm:p-7 sm:text-left md:p-10">
         <input type="hidden" name="code" value="{{ if .Invitation }}{{ .Invitation.Code }}{{ end }}">
 
         <div class="space-y-4">
-          <h2 id="rsvp-title" class="font-display text-3xl text-stone-900">{{ .Text.RSVPHeading }}</h2>
-          <p class="text-stone-600">{{ if eq (len $guestNames) 1 }}{{ .Text.GuestJoinPromptSingle }}{{ else }}{{ .Text.GuestJoinPrompt }}{{ end }}</p>
+          <h2 id="rsvp-title" class="font-display text-center text-3xl text-stone-900 sm:text-left">{{ .Text.RSVPHeading }}</h2>
+          <p class="text-center text-stone-600 sm:text-left">{{ if eq (len $guestNames) 1 }}{{ .Text.GuestJoinPromptSingle }}{{ else }}{{ .Text.GuestJoinPrompt }}{{ end }}</p>
 
           {{ range $index, $name := $guestNames }}
           <div data-guest-card class="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-            <div class="mb-3 flex items-center justify-between gap-3">
-              <label class="font-medium text-stone-800">{{ $name }}</label>
-              <label class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-stone-700">
-                <input type="checkbox" name="guest_{{ $index }}_attending" value="{{ $name }}" {{ if and $.HasRSVP $.RSVP (index $.RSVP.Guests $index) }}{{ if (index $.RSVP.Guests $index).Attending }}checked{{ end }}{{ end }}>
+            <div class="mb-3 flex items-center justify-center gap-3 sm:justify-between">
+              <p id="guest_{{ $index }}_name" class="font-medium text-stone-800">{{ $name }}</p>
+              <label class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-stone-700">
+                <input type="checkbox" name="guest_{{ $index }}_attending" value="{{ $name }}" aria-describedby="guest_{{ $index }}_name" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]" {{ if and $.HasRSVP $.RSVP (index $.RSVP.Guests $index) }}{{ if (index $.RSVP.Guests $index).Attending }}checked{{ end }}{{ end }}>
                 {{ $.Text.Coming }}
               </label>
             </div>
 
-            <div class="guest-details hidden rounded-xl border border-stone-200 bg-white p-3">
+            <div class="guest-details rounded-xl border border-stone-200 bg-white p-3">
               <label for="guest_{{ $index }}_arrival_day" class="mb-2 block text-sm font-medium text-stone-700">{{ $.Text.ArrivalDay }}</label>
               <select id="guest_{{ $index }}_arrival_day" name="guest_{{ $index }}_arrival_day" class="mb-4 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 outline-none focus:border-[#5f9d83] focus:ring-2 focus:ring-[#c6e5d8]">
                 <option value="">{{ $.Text.ArrivalDay }}</option>
@@ -82,38 +84,38 @@
           {{ end }}
         </div>
 
-        <div class="space-y-3">
-          <label class="block text-lg font-semibold">{{ .Text.Accommodation }}</label>
-          <label class="flex items-center gap-3 rounded-2xl border border-stone-200 p-3">
-            <input type="radio" name="accommodation" value="at the location" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "at the location") }}checked{{ end }}>
+        <fieldset class="min-w-0 space-y-3">
+          <legend class="mb-3 text-lg font-semibold">{{ .Text.Accommodation }}</legend>
+          <label class="flex items-center justify-center gap-3 rounded-2xl border border-stone-200 p-3 sm:justify-start">
+            <input type="radio" name="accommodation" value="at the location" required class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "at the location") }}checked{{ end }}>
             <span>{{ .Text.AccommodationVenue }}</span>
           </label>
-          <label class="flex items-center gap-3 rounded-2xl border border-stone-200 p-3">
-            <input type="radio" name="accommodation" value="scout campbase" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "scout campbase") }}checked{{ end }}>
+          <label class="flex items-center justify-center gap-3 rounded-2xl border border-stone-200 p-3 sm:justify-start">
+            <input type="radio" name="accommodation" value="scout campbase" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "scout campbase") }}checked{{ end }}>
             <span>{{ .Text.AccommodationCamp }}</span>
           </label>
-          <label class="flex items-center gap-3 rounded-2xl border border-stone-200 p-3">
-            <input type="radio" name="accommodation" value="I will organise myself" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "I will organise myself") }}checked{{ end }}>
+          <label class="flex items-center justify-center gap-3 rounded-2xl border border-stone-200 p-3 sm:justify-start">
+            <input type="radio" name="accommodation" value="I will organise myself" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "I will organise myself") }}checked{{ end }}>
             <span>{{ .Text.AccommodationOwn }}</span>
           </label>
-          <label class="flex items-center gap-3 rounded-2xl border border-stone-200 p-3">
-            <input type="radio" name="accommodation" value="no accommodation needed" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "no accommodation needed") }}checked{{ end }}>
+          <label class="flex items-center justify-center gap-3 rounded-2xl border border-stone-200 p-3 sm:justify-start">
+            <input type="radio" name="accommodation" value="no accommodation needed" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#356f60]" {{ if and .HasRSVP .RSVP (eq .RSVP.Accommodation "no accommodation needed") }}checked{{ end }}>
             <span>{{ .Text.AccommodationNone }}</span>
           </label>
-        </div>
+        </fieldset>
 
         <div>
           <label for="invitation_email" class="mb-2 block font-semibold">
             {{ .Text.InvitationEmail }}
-            <span class="font-normal text-stone-400">{{ .Text.InvitationEmailOptional }}</span>
+            <span class="font-normal text-stone-500">{{ .Text.InvitationEmailOptional }}</span>
           </label>
-          <input id="invitation_email" name="invitation_email" type="email" maxlength="254" placeholder="{{ if .Invitation }}{{ .Invitation.Email }}{{ end }}" class="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#5f9d83] focus:ring-2 focus:ring-[#c6e5d8]">
+          <input id="invitation_email" name="invitation_email" type="email" maxlength="254" placeholder="{{ if and .Invitation .Invitation.Email }}{{ .Invitation.Email }}{{ else }}name@example.com{{ end }}" class="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#5f9d83] focus:ring-2 focus:ring-[#c6e5d8]">
         </div>
 
         <div>
           <label for="message" class="mb-2 block font-semibold">
             {{ .Text.MessageLabel }}
-            <span class="font-normal text-stone-400">{{ .Text.Optional }}</span>
+            <span class="font-normal text-stone-500">{{ .Text.Optional }}</span>
           </label>
           <textarea id="message" name="message" rows="4" maxlength="1000" placeholder="{{ .Text.MessagePlaceholder }}" class="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-[#5f9d83] focus:ring-2 focus:ring-[#c6e5d8]">{{ if .RSVP }}{{ .RSVP.Message }}{{ end }}</textarea>
         </div>
@@ -150,6 +152,7 @@
       >
     </div>
   </section>
+  </main>
 </body>
 </html>
 {{ end }}

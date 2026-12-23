@@ -99,6 +99,15 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 	if formPosition < 0 || informationPosition < 0 || formPosition < informationPosition {
 		t.Fatal("guest information should appear before the rsvp form")
 	}
+	if strings.Contains(rr.Body.String(), `<nav`) {
+		t.Error("guest information should not include a section navigation menu")
+	}
+	if strings.Contains(rr.Body.String(), "The plan") {
+		t.Error("guest information should not include the plan heading")
+	}
+	if strings.Contains(rr.Body.String(), "Good to know") {
+		t.Error("guest information should not include the Good to know heading")
+	}
 
 	for _, expected := range []string{
 		"Luky &amp; Lelaina",
@@ -113,6 +122,7 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"Check bus times",
 		"https://idos.cz/en/vlakyautobusymhdvse/spojeni/vysledky/",
 		"comfortable shoes for walking on grass",
+		"A few details",
 		"honzi@example.com",
 		"/static/wedding.ics",
 		"?code=ALICE-BOB-7K2P",
@@ -121,6 +131,10 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"No accommodation needed",
 		"Departure day",
 		"RSVP",
+		"Skip to RSVP form",
+		"<main>",
+		"<fieldset",
+		`aria-describedby="guest_0_name"`,
 		"Pack for the weekend",
 		"Questions, ideas, or games?",
 		"Honzí",
@@ -129,6 +143,9 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		if !strings.Contains(rr.Body.String(), expected) {
 			t.Errorf("rsvp page body missing %q", expected)
 		}
+	}
+	if strings.Contains(rr.Body.String(), `class="guest-details hidden`) {
+		t.Error("guest details should remain available when JavaScript is disabled")
 	}
 }
 

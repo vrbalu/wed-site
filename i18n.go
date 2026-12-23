@@ -26,7 +26,6 @@ const (
 
 type Translation struct {
 	LogoAlt                  string
-	WeddingNav               string
 	MapTitle                 string
 	LandingTitle             string
 	RSVPTitle                string
@@ -46,11 +45,7 @@ type Translation struct {
 	AddCalendar              string
 	CalendarTitle            string
 	CalendarDescription      string
-	NavWeekend               string
-	NavLocation              string
-	NavDetails               string
-	NavRSVP                  string
-	Plan                     string
+	SkipToRSVP               string
 	FridayDate               string
 	SaturdayDate             string
 	SundayDate               string
@@ -188,7 +183,6 @@ func guestNameList(names []string, language Language) string {
 var translations = map[Language]Translation{
 	languageEnglish: {
 		LogoAlt:                  "Animated Luky and Lelaina wedding logo",
-		WeddingNav:               "Wedding information",
 		MapTitle:                 "Map to Statek Újezd u Plánice",
 		LandingTitle:             "Luky & Lelaina · Wedding",
 		RSVPTitle:                "RSVP · Luky & Lelaina",
@@ -208,11 +202,7 @@ var translations = map[Language]Translation{
 		AddCalendar:              "Add to calendar",
 		CalendarTitle:            "Luky and Lelaina's Wedding",
 		CalendarDescription:      "Ceremony at 11:00 local time.",
-		NavWeekend:               "The weekend",
-		NavLocation:              "Location",
-		NavDetails:               "Good to know",
-		NavRSVP:                  "RSVP",
-		Plan:                     "The plan",
+		SkipToRSVP:               "Skip to RSVP form",
 		FridayDate:               "Friday · 27 August",
 		SaturdayDate:             "Saturday · 28 August",
 		SundayDate:               "Sunday · 29 August",
@@ -285,7 +275,6 @@ var translations = map[Language]Translation{
 	},
 	languageCzech: {
 		LogoAlt:                  "Animované svatební logo Lukyho a Lelainy",
-		WeddingNav:               "Informace o svatbě",
 		MapTitle:                 "Mapa ke Statku Újezd u Plánice",
 		LandingTitle:             "Luky & Lelaina · Svatba",
 		RSVPTitle:                "Potvrzení účasti · Luky & Lelaina",
@@ -305,11 +294,7 @@ var translations = map[Language]Translation{
 		AddCalendar:              "Přidat do kalendáře",
 		CalendarTitle:            "Svatba Lukyho a Lelainy",
 		CalendarDescription:      "Obřad začíná v 11:00 místního času.",
-		NavWeekend:               "Víkend",
-		NavLocation:              "Místo",
-		NavDetails:               "Praktické informace",
-		NavRSVP:                  "Účast",
-		Plan:                     "Program",
+		SkipToRSVP:               "Přejít na formulář účasti",
 		FridayDate:               "Pátek · 27. srpna",
 		SaturdayDate:             "Sobota · 28. srpna",
 		SundayDate:               "Neděle · 29. srpna",
@@ -382,7 +367,6 @@ var translations = map[Language]Translation{
 	},
 	languageGerman: {
 		LogoAlt:                  "Animiertes Hochzeitslogo von Luky und Lelaina",
-		WeddingNav:               "Hochzeitsinformationen",
 		MapTitle:                 "Karte zum Statek Újezd u Plánice",
 		LandingTitle:             "Luky & Lelaina · Hochzeit",
 		RSVPTitle:                "Rückmeldung · Luky & Lelaina",
@@ -402,11 +386,7 @@ var translations = map[Language]Translation{
 		AddCalendar:              "Zum Kalender hinzufügen",
 		CalendarTitle:            "Hochzeit von Luky und Lelaina",
 		CalendarDescription:      "Die Trauung beginnt um 11:00 Uhr Ortszeit.",
-		NavWeekend:               "Wochenende",
-		NavLocation:              "Ort",
-		NavDetails:               "Gut zu wissen",
-		NavRSVP:                  "Rückmeldung",
-		Plan:                     "Der Ablauf",
+		SkipToRSVP:               "Zum Rückmeldeformular springen",
 		FridayDate:               "Freitag · 27. August",
 		SaturdayDate:             "Samstag · 28. August",
 		SundayDate:               "Sonntag · 29. August",

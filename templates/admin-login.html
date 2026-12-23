@@ -4,6 +4,7 @@ Admin login · Wedding
 
 {{ define "content" }}
 
+<main>
 <section
   class="flex min-h-screen
          items-center justify-center
@@ -35,6 +36,8 @@ Admin login · Wedding
     {{ if .Error }}
 
     <div
+      role="alert"
+      aria-live="assertive"
       class="mt-6 rounded-xl
              border border-red-200
              bg-red-50 p-4
@@ -80,6 +83,7 @@ Admin login · Wedding
   </form>
 
 </section>
+</main>
 
 {{ end }}
 
