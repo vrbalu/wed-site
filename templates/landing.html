@@ -14,14 +14,14 @@
     .font-display { font-family: "Playfair Display", serif; }
     html { scroll-behavior: smooth; }
     @keyframes logo-fly-in {
-      from { opacity: 0; transform: translateY(-55vh) rotate(-8deg) scale(.82); }
-      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, -55vh, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes section-fly-in {
       from { opacity: 0; transform: translate3d(0, 3.5rem, 0) scale(.985); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .logo-fly-in { animation: logo-fly-in 1.2s cubic-bezier(.2,.75,.25,1) both; }
+    .logo-fly-in { animation: logo-fly-in 1.6s cubic-bezier(.22,.61,.36,1) both; }
     .logo-video { mix-blend-mode: multiply; }
     .logo-stage {
       width: calc(100% + 2rem);
@@ -72,6 +72,7 @@
         width="1440"
         height="1440"
         muted
+        autoplay
         playsinline
         preload="metadata"
         poster="/assets/logo-transparent.png"
