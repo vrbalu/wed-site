@@ -60,7 +60,6 @@ type Translation struct {
 	SaturdayDescription      string
 	Departure                string
 	SundayDescription        string
-	FindUs                   string
 	Location                 string
 	Country                  string
 	GoogleMaps               string
@@ -223,7 +222,6 @@ var translations = map[Language]Translation{
 		SaturdayDescription:      "Breakfast is available, followed by finishing touches and getting ready for the ceremony. After a delicious meal, the party begins.",
 		Departure:                "A slow Sunday",
 		SundayDescription:        "Get some sleep, enjoy the rest of the food, and slowly leave around 12:00.",
-		FindUs:                   "Find us",
 		Location:                 "The location",
 		Country:                  "Czech Republic",
 		GoogleMaps:               "Open in Google Maps",
@@ -316,12 +314,11 @@ var translations = map[Language]Translation{
 		SaturdayDate:             "Sobota · 28. srpna",
 		SundayDate:               "Neděle · 29. srpna",
 		Arrival:                  "Den příprav",
-		FridayDescription:        "Přijeďte od 10:00, pomozte nám s dekorací a večer grilovat.",
+		FridayDescription:        "Příjezd od 10:00, pomoc s výzdobou a večerní grilování.",
 		Ceremony:                 "Den obřadu",
-		SaturdayDescription:      "Snídaně bude k dispozici, poté dokončíme dekoraci a připravíme se na obřad. Po dobrém jídle začne oslava.",
+		SaturdayDescription:      "Snídaně, dokončení výzdoby a příprava na obřad. Po dobrém jídle oslava.",
 		Departure:                "Pomalejší neděle",
-		SundayDescription:        "Vyspěte se, dojezte zbytky jídla a v klidu odjeďte kolem 12:00.",
-		FindUs:                   "Kde nás najdete",
+		SundayDescription:        "Vyspat se, dojíst zbytky a kolem 12:00 v klidu odjet.",
 		Location:                 "Místo konání",
 		Country:                  "Česká republika",
 		GoogleMaps:               "Otevřít v Mapách Google",
@@ -414,12 +411,11 @@ var translations = map[Language]Translation{
 		SaturdayDate:             "Samstag · 28. August",
 		SundayDate:               "Sonntag · 29. August",
 		Arrival:                  "Vorbereitungstag",
-		FridayDescription:        "Kommt ab 10:00 Uhr, helft uns beim Dekorieren und grillt am Abend mit uns.",
+		FridayDescription:        "Anreise ab 10:00 Uhr, beim Dekorieren helfen und abends gemeinsam grillen.",
 		Ceremony:                 "Trautag",
-		SaturdayDescription:      "Frühstück steht bereit, danach folgen letzte Feinschliffe und die Vorbereitung auf die Trauung. Nach einem leckeren Essen beginnt die Feier.",
+		SaturdayDescription:      "Frühstück, letzte Handgriffe bei der Dekoration und Vorbereitung auf die Trauung. Nach gutem Essen beginnt die Feier.",
 		Departure:                "Ein gemütlicher Sonntag",
-		SundayDescription:        "Schlaft euch aus, esst die restlichen Speisen auf und reist gegen 12:00 Uhr entspannt ab.",
-		FindUs:                   "Hier findet ihr uns",
+		SundayDescription:        "Ausschlafen, Reste essen und gegen 12:00 Uhr abreisen.",
 		Location:                 "Der Ort",
 		Country:                  "Tschechien",
 		GoogleMaps:               "In Google Maps öffnen",
