@@ -15,6 +15,7 @@ var tmpl = template.Must(
 	template.New("").Funcs(template.FuncMap{
 		"invitationGuestNames": invitationGuestNames,
 		"greetingName":         greetingName,
+		"guestNameList":        guestNameList,
 	}).ParseGlob("templates/*.html"),
 )
 

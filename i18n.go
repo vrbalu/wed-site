@@ -82,10 +82,8 @@ type Translation struct {
 	InvitedSingle            string
 	GreetingPrefix           string
 	GreetingSinglePrefix     string
-	NameSeparator            string
 	GreetingSuffix           string
 	ReservedSingle           string
-	ReservedDual             string
 	ReservedMultiple         string
 	GuestJoinPrompt          string
 	GuestJoinPromptSingle    string
@@ -162,6 +160,32 @@ func greetingName(name string, language Language) string {
 	return name
 }
 
+func guestNameList(names []string, language Language) string {
+	if len(names) < 2 {
+		if len(names) == 1 {
+			return names[0]
+		}
+		return ""
+	}
+
+	conjunction := "and"
+	if language == languageCzech {
+		conjunction = "a"
+	} else if language == languageGerman {
+		conjunction = "und"
+	}
+
+	if len(names) == 2 {
+		return names[0] + " " + conjunction + " " + names[1]
+	}
+
+	prefix := strings.Join(names[:len(names)-1], ", ")
+	if language == languageEnglish {
+		prefix += ","
+	}
+	return prefix + " " + conjunction + " " + names[len(names)-1]
+}
+
 var translations = map[Language]Translation{
 	languageEnglish: {
 		LogoAlt:                  "Animated Luky and Lelaina wedding logo",
@@ -180,8 +204,8 @@ var translations = map[Language]Translation{
 		InvalidInvitation:        "That invitation code was not found. Please check the code and try again.",
 		DateRange:                "27–29 August 2027",
 		WeekendTitle:             "A weekend together",
-		WeekendIntro:             "We can't wait to celebrate with you in Újezd. The venue is ours from Friday through Sunday.",
-		WeekendIntroSingle:       "We can't wait to celebrate with you in Újezd. The venue is ours from Friday through Sunday.",
+		WeekendIntro:             "We’ll have the venue from Friday to Sunday—plenty of time to settle in, catch up, and enjoy the weekend.",
+		WeekendIntroSingle:       "We’ll have the venue from Friday to Sunday—plenty of time to settle in, catch up, and enjoy the weekend.",
 		AddCalendar:              "Add to calendar",
 		CalendarTitle:            "Luky and Lelaina's Wedding",
 		CalendarDescription:      "Ceremony at 11:00 local time.",
@@ -217,15 +241,13 @@ var translations = map[Language]Translation{
 		WitnessEmail:             "honzi@example.com",
 		BringWith:                "Pack for the weekend",
 		BringDescription:         "A swimming suit, comfortable shoes for walking on grass, a bottle of wine you enjoy, and plenty of good mood. Your presence is the best present - if you would like to contribute, a money gift is warmly welcomed.",
-		Invited:                  "You're invited",
-		InvitedSingle:            "You're invited",
+		Invited:                  "Come celebrate with us",
+		InvitedSingle:            "Come celebrate with us",
 		GreetingPrefix:           "Dear",
 		GreetingSinglePrefix:     "Dear",
-		NameSeparator:            " & ",
 		GreetingSuffix:           ",",
-		ReservedSingle:           "We have reserved %d seat for you.",
-		ReservedDual:             "We have reserved %d seats for you.",
-		ReservedMultiple:         "We have reserved %d seats for you.",
+		ReservedSingle:           "We’ve saved a place for you.",
+		ReservedMultiple:         "We’ve saved a place for each of you.",
 		GuestJoinPrompt:          "Let us know who can join us.",
 		GuestJoinPromptSingle:    "Let us know if you can join us.",
 		Coming:                   "Coming",
@@ -280,8 +302,8 @@ var translations = map[Language]Translation{
 		InvalidInvitation:        "Tento kód pozvánky se nepodařilo najít. Zkontrolujte ho prosím.",
 		DateRange:                "27.–29. srpna 2027",
 		WeekendTitle:             "Společný víkend",
-		WeekendIntro:             "Těšíme se, že s vámi oslavíme naši svatbu v Újezdě. Statek máme od pátku do neděle.",
-		WeekendIntroSingle:       "Těšíme se, že s vámi oslavíme naši svatbu v Újezdě. Statek máme od pátku do neděle.",
+		WeekendIntro:             "Statek budeme mít od pátku do neděle – dost času se zabydlet, popovídat si a užít si společný víkend.",
+		WeekendIntroSingle:       "Statek budeme mít od pátku do neděle – dost času se zabydlet, popovídat si a užít si společný víkend.",
 		AddCalendar:              "Přidat do kalendáře",
 		CalendarTitle:            "Svatba Lukyho a Lelainy",
 		CalendarDescription:      "Obřad začíná v 11:00 místního času.",
@@ -317,15 +339,13 @@ var translations = map[Language]Translation{
 		WitnessEmail:             "honzi@example.com",
 		BringWith:                "Co si vzít s sebou",
 		BringDescription:         "Plavky, pohodlné boty do trávy, láhev vína, které máte rádi, a dobrou náladu. Vaše přítomnost je ten nejlepší dárek - pokud nám chcete přispět, uvítáme raději peněžní dar.",
-		Invited:                  "Srdečně vás zveme",
-		InvitedSingle:            "Srdečně tě zveme",
+		Invited:                  "Přijďte s námi oslavit naši svatbu",
+		InvitedSingle:            "Přijď s námi oslavit naši svatbu",
 		GreetingPrefix:           "Milí",
 		GreetingSinglePrefix:     "Milá",
-		NameSeparator:            " a ",
 		GreetingSuffix:           "!",
-		ReservedSingle:           "Máme pro tebe rezervováno %d místo.",
-		ReservedDual:             "Máme pro vás rezervována %d místa.",
-		ReservedMultiple:         "Máme pro vás rezervováno %d míst.",
+		ReservedSingle:           "Máme pro tebe připravené místo.",
+		ReservedMultiple:         "Pro každého z vás máme připravené místo.",
 		GuestJoinPrompt:          "Dejte nám vědět, kdo se může přidat.",
 		GuestJoinPromptSingle:    "Dej nám vědět, jestli se můžeš přidat.",
 		Coming:                   "Dorazím",
@@ -380,8 +400,8 @@ var translations = map[Language]Translation{
 		InvalidInvitation:        "Dieser Einladungscode wurde nicht gefunden. Bitte überprüft den Code.",
 		DateRange:                "27.–29. August 2027",
 		WeekendTitle:             "Ein Wochenende zusammen",
-		WeekendIntro:             "Wir freuen uns darauf, mit euch in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
-		WeekendIntroSingle:       "Wir freuen uns darauf, mit dir in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
+		WeekendIntro:             "Wir haben die Location von Freitag bis Sonntag für uns – genug Zeit, um anzukommen, uns einzurichten und das Wochenende zu genießen.",
+		WeekendIntroSingle:       "Wir haben die Location von Freitag bis Sonntag für uns – genug Zeit, um anzukommen, uns einzurichten und das Wochenende zu genießen.",
 		AddCalendar:              "Zum Kalender hinzufügen",
 		CalendarTitle:            "Hochzeit von Luky und Lelaina",
 		CalendarDescription:      "Die Trauung beginnt um 11:00 Uhr Ortszeit.",
@@ -417,15 +437,13 @@ var translations = map[Language]Translation{
 		WitnessEmail:             "anna@example.com",
 		BringWith:                "Was ihr mitbringen solltet",
 		BringDescription:         "Badesachen, bequeme Schuhe für die Wiese, eine Flasche Wein, die euch schmeckt, und gute Laune. Eure Anwesenheit ist das schönste Geschenk - wer uns etwas schenken möchte, darf sich gern mit einem Geldgeschenk beteiligen.",
-		Invited:                  "Ihr seid eingeladen",
-		InvitedSingle:            "Du bist eingeladen",
+		Invited:                  "Feiert mit uns unsere Hochzeit",
+		InvitedSingle:            "Feiere mit uns unsere Hochzeit",
 		GreetingPrefix:           "Liebe",
 		GreetingSinglePrefix:     "Liebe",
-		NameSeparator:            " & ",
 		GreetingSuffix:           ",",
-		ReservedSingle:           "Wir haben %d Platz für dich reserviert.",
-		ReservedDual:             "Wir haben %d Plätze für euch reserviert.",
-		ReservedMultiple:         "Wir haben %d Plätze für euch reserviert.",
+		ReservedSingle:           "Wir haben einen Platz für dich reserviert.",
+		ReservedMultiple:         "Wir haben für euch alle einen Platz vorgesehen.",
 		GuestJoinPrompt:          "Gebt uns Bescheid, wer mit uns feiern kann.",
 		GuestJoinPromptSingle:    "Sag uns Bescheid, ob du mit uns feiern kannst.",
 		Coming:                   "Ich komme",

@@ -20,8 +20,8 @@
     <div class="mx-auto max-w-3xl text-center">
         <p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#356f60]">{{ if eq (len $guestNames) 1 }}{{ .Text.InvitedSingle }}{{ else }}{{ .Text.Invited }}{{ end }}</p>
         <h1 class="font-display mt-3 text-5xl text-stone-900 md:text-6xl">Luky &amp; Lelaina</h1>
-        <p class="mt-4 text-lg font-medium text-stone-700">{{ if eq (len $guestNames) 1 }}{{ .Text.GreetingSinglePrefix }} {{ greetingName (index $guestNames 0) .Language }}{{ else }}{{ .Text.GreetingPrefix }} {{ range $index, $name := $guestNames }}{{ if $index }}{{ $.Text.NameSeparator }}{{ end }}{{ $name }}{{ end }}{{ end }}{{ .Text.GreetingSuffix }}</p>
-        <p class="mt-2 text-stone-600">{{ if eq (len $guestNames) 1 }}{{ printf .Text.ReservedSingle (len $guestNames) }}{{ else if eq (len $guestNames) 2 }}{{ printf .Text.ReservedDual (len $guestNames) }}{{ else }}{{ printf .Text.ReservedMultiple (len $guestNames) }}{{ end }}</p>
+        <p class="mt-4 text-lg font-medium text-stone-700">{{ if eq (len $guestNames) 1 }}{{ .Text.GreetingSinglePrefix }} {{ greetingName (index $guestNames 0) .Language }}{{ else }}{{ .Text.GreetingPrefix }} {{ guestNameList $guestNames .Language }}{{ end }}{{ .Text.GreetingSuffix }}</p>
+        <p class="mt-2 text-stone-600">{{ if eq (len $guestNames) 1 }}{{ .Text.ReservedSingle }}{{ else }}{{ .Text.ReservedMultiple }}{{ end }}</p>
     </div>
   </header>
 

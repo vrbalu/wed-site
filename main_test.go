@@ -13,6 +13,23 @@ import (
 	"time"
 )
 
+func TestGuestNameListUsesLocalizedConjunctions(t *testing.T) {
+	names := []string{"Alice", "Bob", "Peter"}
+	tests := []struct {
+		language Language
+		expected string
+	}{
+		{languageEnglish, "Alice, Bob, and Peter"},
+		{languageCzech, "Alice, Bob a Peter"},
+		{languageGerman, "Alice, Bob und Peter"},
+	}
+	for _, test := range tests {
+		if got := guestNameList(names, test.language); got != test.expected {
+			t.Errorf("guestNameList(%s) = %q, want %q", test.language, got, test.expected)
+		}
+	}
+}
+
 func TestLoadDotEnvPreservesExistingEnvironment(t *testing.T) {
 	envPath := filepath.Join(t.TempDir(), ".env")
 	if err := os.WriteFile(envPath, []byte("ADMIN_PASSWORD=from-file\nSMTP_HOST=smtp.example.com\n"), 0600); err != nil {
@@ -85,8 +102,9 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 
 	for _, expected := range []string{
 		"Luky &amp; Lelaina",
-		"Dear Alice &amp; Bob,",
-		"reserved 2 seats",
+		"Come celebrate with us",
+		"Dear Alice and Bob,",
+		"We’ve saved a place for each of you.",
 		"28 August",
 		"Statek &Uacute;jezd u Pl&aacute;nice",
 		"field behind the venue",
@@ -131,7 +149,7 @@ func TestRSVPUsesStoredGuestRosterForDisplayAndSubmission(t *testing.T) {
 	pageResponse := httptest.NewRecorder()
 	pageRequest := httptest.NewRequest(http.MethodGet, "/rsvp?code="+invitation.Code, nil)
 	renderGuestPage(pageResponse, pageRequest, "rsvp.html", PageData{Invitation: &invitation})
-	for _, expected := range []string{"Dear Carla &amp; Dan &amp; Baby", `name="guest_2_attending" value="Baby"`} {
+	for _, expected := range []string{"Dear Carla, Dan, and Baby", "We’ve saved a place for each of you.", `name="guest_2_attending" value="Baby"`} {
 		if !strings.Contains(pageResponse.Body.String(), expected) {
 			t.Errorf("RSVP page is missing stored guest %q", expected)
 		}
@@ -235,7 +253,9 @@ func TestGermanRSVPUsesTranslatedLabelsAndStableValues(t *testing.T) {
 
 	for _, expected := range []string{
 		`lang="de"`,
-		"Wir freuen uns darauf, mit euch in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
+		"Wir haben die Location von Freitag bis Sonntag für uns – genug Zeit, um anzukommen, uns einzurichten und das Wochenende zu genießen.",
+		"Feiert mit uns unsere Hochzeit",
+		"Wir haben für euch alle einen Platz vorgesehen.",
 		"Allergien oder Ernährungswünsche",
 		"Anreisetag",
 		"Freitag",
@@ -261,19 +281,19 @@ func TestSingleGuestRSVPUsesSingularCzechAndGerman(t *testing.T) {
 		{
 			host: "cs.example.com",
 			expected: []string{
-				"Srdečně tě zveme",
+				"Přijď s námi oslavit naši svatbu",
 				"Milá Anno!",
-				"Máme pro tebe rezervováno 1 místo.",
+				"Máme pro tebe připravené místo.",
 				"Dej nám vědět, jestli se můžeš přidat.",
 			},
 		},
 		{
 			host: "de.example.com",
 			expected: []string{
-				"Du bist eingeladen",
+				"Feiere mit uns unsere Hochzeit",
 				"Liebe Anna,",
-				"Wir freuen uns darauf, mit dir in Újezd zu feiern. Das Gelände steht uns von Freitag bis Sonntag zur Verfügung.",
-				"Wir haben 1 Platz für dich reserviert.",
+				"Wir haben die Location von Freitag bis Sonntag für uns – genug Zeit, um anzukommen, uns einzurichten und das Wochenende zu genießen.",
+				"Wir haben einen Platz für dich reserviert.",
 				"Sag uns Bescheid, ob du mit uns feiern kannst.",
 			},
 		},
