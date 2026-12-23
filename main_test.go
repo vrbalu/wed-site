@@ -106,6 +106,7 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"Pack for the weekend",
 		"Questions, ideas, or games?",
 		"anna@example.com",
+		`src="/assets/logo-transparent.png"`,
 	} {
 		if !strings.Contains(rr.Body.String(), expected) {
 			t.Errorf("rsvp page body missing %q", expected)
