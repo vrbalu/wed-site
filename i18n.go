@@ -69,10 +69,13 @@ type Translation struct {
 	ParkingDescription       string
 	BusDescription           string
 	BusTimetable             string
+	BusTimetableURL          string
 	Accommodation            string
 	AccommodationDescription string
 	Witnesses                string
 	WitnessNames             string
+	WitnessContactName       string
+	WitnessEmail             string
 	BringWith                string
 	BringDescription         string
 	Invited                  string
@@ -193,7 +196,7 @@ var translations = map[Language]Translation{
 		Arrival:                  "Preparation day",
 		FridayDescription:        "Arrive from 10:00, help us with the decorating, and grill together in the evening.",
 		Ceremony:                 "Ceremony day",
-		SaturdayDescription:      "Breakfast is available, followed by finishing touches and getting ready for the ceremony.",
+		SaturdayDescription:      "Breakfast is available, followed by finishing touches and getting ready for the ceremony. After a delicious meal, the party begins.",
 		Departure:                "A slow Sunday",
 		SundayDescription:        "Get some sleep, enjoy the rest of the food, and slowly leave around 12:00.",
 		FindUs:                   "Find us",
@@ -205,10 +208,13 @@ var translations = map[Language]Translation{
 		ParkingDescription:       "On-site parking is in the field behind the venue.",
 		BusDescription:           "You can also take bus 921 from Klatovy to Újezd u Plánice.",
 		BusTimetable:             "Check bus times",
+		BusTimetableURL:          "https://idos.cz/en/vlakyautobusymhdvse/spojeni/vysledky/?f=Klatovy&fc=1&t=%C3%9Ajezd%20u%20Pl%C3%A1nice&tc=1",
 		Accommodation:            "Accommodation",
 		AccommodationDescription: "We have a sleepover option for every guest. One option is directly at the venue and is reserved for the bride, groom, and close family. The other is a few houses away, with simple bunk beds at a scout campbase.",
 		Witnesses:                "Questions, ideas, or games?",
-		WitnessNames:             "Anna is here for German guests and Honzí for Czech guests. Questions about the wedding, program, or game ideas? Contact our witnesses.",
+		WitnessNames:             "Questions about the wedding, program, or game ideas? Contact our witness.",
+		WitnessContactName:       "Honzí",
+		WitnessEmail:             "honzi@example.com",
 		BringWith:                "Pack for the weekend",
 		BringDescription:         "A swimming suit, comfortable shoes for walking on grass, a bottle of wine you enjoy, and plenty of good mood. Your presence is the best present - if you would like to contribute, a money gift is warmly welcomed.",
 		Invited:                  "You're invited",
@@ -290,7 +296,7 @@ var translations = map[Language]Translation{
 		Arrival:                  "Den příprav",
 		FridayDescription:        "Přijeďte od 10:00, pomozte nám s dekorací a večer grilovat.",
 		Ceremony:                 "Den obřadu",
-		SaturdayDescription:      "Snídaně bude k dispozici, poté dokončíme dekoraci a připravíme se na obřad.",
+		SaturdayDescription:      "Snídaně bude k dispozici, poté dokončíme dekoraci a připravíme se na obřad. Po dobrém jídle začne oslava.",
 		Departure:                "Pomalejší neděle",
 		SundayDescription:        "Vyspěte se, dojezte zbytky jídla a v klidu odjeďte kolem 12:00.",
 		FindUs:                   "Kde nás najdete",
@@ -302,10 +308,13 @@ var translations = map[Language]Translation{
 		ParkingDescription:       "Parkovat lze na louce za statkem.",
 		BusDescription:           "Z Klatov můžete jet také autobusem 921 do Újezdu u Plánice.",
 		BusTimetable:             "Jízdní řády autobusů",
+		BusTimetableURL:          "https://idos.cz/vlakyautobusymhdvse/spojeni/vysledky/?f=Klatovy&fc=1&t=%C3%9Ajezd%20u%20Pl%C3%A1nice&tc=1",
 		Accommodation:            "Ubytování",
 		AccommodationDescription: "Pro každého hosta máme možnost přenocování. Jedna je přímo na místě konání a je vyhrazena pro nevěstu, ženicha a blízkou rodinu. Druhá je několik domů dál a nabízí jednoduché palandy na skautské základně.",
 		Witnesses:                "Otázky, nápady nebo hry?",
-		WitnessNames:             "Anna je tu pro německé hosty a Honzí pro české. Máte dotaz k svatbě, programu nebo nápad na hry? Kontaktujte naše svědky.",
+		WitnessNames:             "Máte dotaz ke svatbě, programu nebo nápad na hry? Kontaktujte našeho svědka.",
+		WitnessContactName:       "Honzí",
+		WitnessEmail:             "honzi@example.com",
 		BringWith:                "Co si vzít s sebou",
 		BringDescription:         "Plavky, pohodlné boty do trávy, láhev vína, které máte rádi, a dobrou náladu. Vaše přítomnost je ten nejlepší dárek - pokud nám chcete přispět, uvítáme raději peněžní dar.",
 		Invited:                  "Srdečně vás zveme",
@@ -387,7 +396,7 @@ var translations = map[Language]Translation{
 		Arrival:                  "Vorbereitungstag",
 		FridayDescription:        "Kommt ab 10:00 Uhr, helft uns beim Dekorieren und grillt am Abend mit uns.",
 		Ceremony:                 "Trautag",
-		SaturdayDescription:      "Frühstück steht bereit, danach folgen letzte Feinschliffe und die Vorbereitung auf die Trauung.",
+		SaturdayDescription:      "Frühstück steht bereit, danach folgen letzte Feinschliffe und die Vorbereitung auf die Trauung. Nach einem leckeren Essen beginnt die Feier.",
 		Departure:                "Ein gemütlicher Sonntag",
 		SundayDescription:        "Schlaft euch aus, esst die restlichen Speisen auf und reist gegen 12:00 Uhr entspannt ab.",
 		FindUs:                   "Hier findet ihr uns",
@@ -399,10 +408,13 @@ var translations = map[Language]Translation{
 		ParkingDescription:       "Parkplätze gibt es auf der Wiese hinter der Location.",
 		BusDescription:           "Von Klatovy aus könnt ihr auch den Bus 921 nach Újezd u Plánice nehmen.",
 		BusTimetable:             "Busfahrplan ansehen",
+		BusTimetableURL:          "https://idos.cz/de/vlakyautobusymhdvse/spojeni/vysledky/?f=Klatovy&fc=1&t=%C3%9Ajezd%20u%20Pl%C3%A1nice&tc=1",
 		Accommodation:            "Unterkunft",
 		AccommodationDescription: "Für jeden Gast gibt es eine Übernachtungsmöglichkeit. Eine davon ist direkt am Veranstaltungsort und ist für Braut, Bräutigam und die nahe Familie reserviert. Die andere liegt einige Häuser weiter und bietet einfache Stockbetten auf einem Pfadfinderlager.",
 		Witnesses:                "Fragen, Ideen oder Spiele?",
-		WitnessNames:             "Anna ist für deutsche Gäste da und Honzí für tschechische Gäste. Fragen zur Hochzeit, zum Programm oder Ideen für Spiele? Kontaktiert unsere Trauzeugen.",
+		WitnessNames:             "Fragen zur Hochzeit, zum Programm oder Ideen für Spiele? Kontaktiert unsere Trauzeugin.",
+		WitnessContactName:       "Anna",
+		WitnessEmail:             "anna@example.com",
 		BringWith:                "Was ihr mitbringen solltet",
 		BringDescription:         "Badesachen, bequeme Schuhe für die Wiese, eine Flasche Wein, die euch schmeckt, und gute Laune. Eure Anwesenheit ist das schönste Geschenk - wer uns etwas schenken möchte, darf sich gern mit einem Geldgeschenk beteiligen.",
 		Invited:                  "Ihr seid eingeladen",

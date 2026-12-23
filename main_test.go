@@ -93,7 +93,7 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"Getting there",
 		"bus 921 from Klatovy",
 		"Check bus times",
-		"https://idos.cz/vlakyautobusymhdvse/spojeni/vysledky/",
+		"https://idos.cz/en/vlakyautobusymhdvse/spojeni/vysledky/",
 		"comfortable shoes for walking on grass",
 		"honzi@example.com",
 		"/static/wedding.ics",
@@ -105,7 +105,7 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"RSVP",
 		"Pack for the weekend",
 		"Questions, ideas, or games?",
-		"anna@example.com",
+		"Honzí",
 		`src="/assets/logo-transparent.png"`,
 	} {
 		if !strings.Contains(rr.Body.String(), expected) {
@@ -241,11 +241,15 @@ func TestGermanRSVPUsesTranslatedLabelsAndStableValues(t *testing.T) {
 		"Freitag",
 		"Samstag",
 		"Rückmeldung senden",
+		"Anna · anna@example.com",
 		`name="accommodation" value="I will organise myself"`,
 	} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("German RSVP page missing %q", expected)
 		}
+	}
+	if strings.Contains(body, "honzi@example.com") {
+		t.Error("German RSVP page should show Anna as the witness, not Honzí")
 	}
 }
 
