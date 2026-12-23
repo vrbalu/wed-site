@@ -83,8 +83,12 @@ func renderGuestPage(
 		data.Error = data.Text.ErrorAllergies
 	case errorArrival:
 		data.Error = data.Text.ErrorArrival
+	case errorDeparture:
+		data.Error = data.Text.ErrorDeparture
 	case errorAccommodation:
 		data.Error = data.Text.ErrorAccommodation
+	case errorInvitationEmail:
+		data.Error = data.Text.ErrorInvitationEmail
 	case errorMessage:
 		data.Error = data.Text.ErrorMessage
 	case errorSave:

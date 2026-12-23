@@ -17,7 +17,9 @@ const (
 	errorInvalidInvitation = "invalid_invitation"
 	errorAllergies         = "allergies"
 	errorArrival           = "arrival"
+	errorDeparture         = "departure"
 	errorAccommodation     = "accommodation"
+	errorInvitationEmail   = "invitation_email"
 	errorMessage           = "message"
 	errorSave              = "save"
 )
@@ -53,20 +55,26 @@ type Translation struct {
 	SaturdayDate             string
 	SundayDate               string
 	Arrival                  string
+	FridayDescription        string
 	Ceremony                 string
-	LocalTime                string
+	SaturdayDescription      string
 	Departure                string
+	SundayDescription        string
 	FindUs                   string
 	Location                 string
 	Country                  string
 	GoogleMaps               string
 	FewDetails               string
-	Parking                  string
+	GettingThere             string
 	ParkingDescription       string
+	BusDescription           string
+	BusTimetable             string
 	Accommodation            string
 	AccommodationDescription string
 	Witnesses                string
 	WitnessNames             string
+	BringWith                string
+	BringDescription         string
 	Invited                  string
 	InvitedSingle            string
 	GreetingPrefix           string
@@ -80,12 +88,19 @@ type Translation struct {
 	GuestJoinPromptSingle    string
 	Coming                   string
 	ArrivalDay               string
+	DepartureDay             string
+	InvitationEmail          string
+	InvitationEmailOptional  string
 	Friday                   string
 	Saturday                 string
+	Sunday                   string
 	Allergies                string
 	AllergyPlaceholder       string
+	AccommodationVenue       string
+	AccommodationCamp        string
 	AccommodationOwn         string
-	AccommodationHelp        string
+	AccommodationNone        string
+	RSVPHeading              string
 	MessageLabel             string
 	Optional                 string
 	MessagePlaceholder       string
@@ -94,7 +109,9 @@ type Translation struct {
 	InvitationLabel          string
 	ErrorAllergies           string
 	ErrorArrival             string
+	ErrorDeparture           string
 	ErrorAccommodation       string
+	ErrorInvitationEmail     string
 	ErrorMessage             string
 	ErrorSave                string
 	RSVPReceived             string
@@ -173,21 +190,27 @@ var translations = map[Language]Translation{
 		FridayDate:               "Friday · 27 August",
 		SaturdayDate:             "Saturday · 28 August",
 		SundayDate:               "Sunday · 29 August",
-		Arrival:                  "Arrive and settle in",
-		Ceremony:                 "Ceremony at 11:00",
-		LocalTime:                "Local time",
-		Departure:                "Departure",
+		Arrival:                  "Preparation day",
+		FridayDescription:        "Arrive from 10:00, help us with the decorating, and grill together in the evening.",
+		Ceremony:                 "Ceremony day",
+		SaturdayDescription:      "Breakfast is available, followed by finishing touches and getting ready for the ceremony.",
+		Departure:                "A slow Sunday",
+		SundayDescription:        "Get some sleep, enjoy the rest of the food, and slowly leave around 12:00.",
 		FindUs:                   "Find us",
 		Location:                 "The location",
 		Country:                  "Czech Republic",
 		GoogleMaps:               "Open in Google Maps",
 		FewDetails:               "A few details",
-		Parking:                  "Parking",
-		ParkingDescription:       "On-site parking is in the field behind the venue. Shoes comfortable on grass are a good idea.",
+		GettingThere:             "Getting there",
+		ParkingDescription:       "On-site parking is in the field behind the venue.",
+		BusDescription:           "You can also take bus 921 from Klatovy to Újezd u Plánice.",
+		BusTimetable:             "Check bus times",
 		Accommodation:            "Accommodation",
-		AccommodationDescription: "Please let us know in your RSVP if you would like help arranging a place to stay.",
-		Witnesses:                "Our witnesses",
-		WitnessNames:             "Honzí and Anna",
+		AccommodationDescription: "We have a sleepover option for every guest. One option is directly at the venue and is reserved for the bride, groom, and close family. The other is a few houses away, with simple bunk beds at a scout campbase.",
+		Witnesses:                "Questions, ideas, or games?",
+		WitnessNames:             "Anna is here for German guests and Honzí for Czech guests. Questions about the wedding, program, or game ideas? Contact our witnesses.",
+		BringWith:                "Pack for the weekend",
+		BringDescription:         "A swimming suit, comfortable shoes for walking on grass, a bottle of wine you enjoy, and plenty of good mood. Your presence is the best present - if you would like to contribute, a money gift is warmly welcomed.",
 		Invited:                  "You're invited",
 		InvitedSingle:            "You're invited",
 		GreetingPrefix:           "Dear",
@@ -201,12 +224,19 @@ var translations = map[Language]Translation{
 		GuestJoinPromptSingle:    "Let us know if you can join us.",
 		Coming:                   "Coming",
 		ArrivalDay:               "Arrival day",
+		DepartureDay:             "Departure day",
+		InvitationEmail:          "E-mail",
+		InvitationEmailOptional:  "(optional)",
 		Friday:                   "Friday",
 		Saturday:                 "Saturday",
+		Sunday:                   "Sunday",
 		Allergies:                "Allergies or dietary needs",
 		AllergyPlaceholder:       "e.g. nuts, gluten...",
+		AccommodationVenue:       "At the location",
+		AccommodationCamp:        "At the scout campbase",
 		AccommodationOwn:         "I'll arrange my own accommodation",
-		AccommodationHelp:        "I'd appreciate help arranging accommodation",
+		AccommodationNone:        "No accommodation needed",
+		RSVPHeading:              "RSVP",
 		MessageLabel:             "A message for us",
 		Optional:                 "(optional)",
 		MessagePlaceholder:       "Leave us a little note...",
@@ -215,7 +245,9 @@ var translations = map[Language]Translation{
 		InvitationLabel:          "Invitation:",
 		ErrorAllergies:           "Please keep each guest's allergy note reasonably short.",
 		ErrorArrival:             "Please choose whether each attending guest will arrive on Friday or Saturday.",
+		ErrorDeparture:           "Please choose a departure day for each attending guest.",
 		ErrorAccommodation:       "Please tell us how you would like to handle accommodation.",
+		ErrorInvitationEmail:     "Please enter a valid email address.",
 		ErrorMessage:             "Please keep your message reasonably short.",
 		ErrorSave:                "There was a problem saving your RSVP. Please try again.",
 		RSVPReceived:             "RSVP received",
@@ -255,21 +287,27 @@ var translations = map[Language]Translation{
 		FridayDate:               "Pátek · 27. srpna",
 		SaturdayDate:             "Sobota · 28. srpna",
 		SundayDate:               "Neděle · 29. srpna",
-		Arrival:                  "Příjezd a ubytování",
-		Ceremony:                 "Obřad v 11:00",
-		LocalTime:                "místního času",
-		Departure:                "Odjezd",
+		Arrival:                  "Den příprav",
+		FridayDescription:        "Přijeďte od 10:00, pomozte nám s dekorací a večer grilovat.",
+		Ceremony:                 "Den obřadu",
+		SaturdayDescription:      "Snídaně bude k dispozici, poté dokončíme dekoraci a připravíme se na obřad.",
+		Departure:                "Pomalejší neděle",
+		SundayDescription:        "Vyspěte se, dojezte zbytky jídla a v klidu odjeďte kolem 12:00.",
 		FindUs:                   "Kde nás najdete",
 		Location:                 "Místo konání",
 		Country:                  "Česká republika",
 		GoogleMaps:               "Otevřít v Mapách Google",
 		FewDetails:               "Praktické informace",
-		Parking:                  "Parkování",
-		ParkingDescription:       "Parkovat lze na louce za statkem. Doporučujeme pohodlnou obuv vhodnou do trávy.",
+		GettingThere:             "Jak se k nám dostat",
+		ParkingDescription:       "Parkovat lze na louce za statkem.",
+		BusDescription:           "Z Klatov můžete jet také autobusem 921 do Újezdu u Plánice.",
+		BusTimetable:             "Jízdní řády autobusů",
 		Accommodation:            "Ubytování",
-		AccommodationDescription: "Pokud budete chtít pomoci se zajištěním ubytování, napište nám to prosím do odpovědi.",
-		Witnesses:                "Svědkové",
-		WitnessNames:             "Honzí a Anna",
+		AccommodationDescription: "Pro každého hosta máme možnost přenocování. Jedna je přímo na místě konání a je vyhrazena pro nevěstu, ženicha a blízkou rodinu. Druhá je několik domů dál a nabízí jednoduché palandy na skautské základně.",
+		Witnesses:                "Otázky, nápady nebo hry?",
+		WitnessNames:             "Anna je tu pro německé hosty a Honzí pro české. Máte dotaz k svatbě, programu nebo nápad na hry? Kontaktujte naše svědky.",
+		BringWith:                "Co si vzít s sebou",
+		BringDescription:         "Plavky, pohodlné boty do trávy, láhev vína, které máte rádi, a dobrou náladu. Vaše přítomnost je ten nejlepší dárek - pokud nám chcete přispět, uvítáme raději peněžní dar.",
 		Invited:                  "Srdečně vás zveme",
 		InvitedSingle:            "Srdečně tě zveme",
 		GreetingPrefix:           "Milí",
@@ -283,12 +321,19 @@ var translations = map[Language]Translation{
 		GuestJoinPromptSingle:    "Dej nám vědět, jestli se můžeš přidat.",
 		Coming:                   "Dorazím",
 		ArrivalDay:               "Den příjezdu",
+		DepartureDay:             "Den odjezdu",
+		InvitationEmail:          "E-mail",
+		InvitationEmailOptional:  "(nepovinné)",
 		Friday:                   "Pátek",
 		Saturday:                 "Sobota",
+		Sunday:                   "Neděle",
 		Allergies:                "Alergie a stravovací omezení",
 		AllergyPlaceholder:       "např. ořechy, lepek...",
+		AccommodationVenue:       "Přímo na místě",
+		AccommodationCamp:        "Na skautské základně",
 		AccommodationOwn:         "Ubytování si zařídím sám/sama",
-		AccommodationHelp:        "Uvítám pomoc se zajištěním ubytování",
+		AccommodationNone:        "Ubytování nepotřebuji",
+		RSVPHeading:              "Potvrzení účasti",
 		MessageLabel:             "Vzkaz pro nás",
 		Optional:                 "(nepovinné)",
 		MessagePlaceholder:       "Napište nám pár slov...",
@@ -297,7 +342,9 @@ var translations = map[Language]Translation{
 		InvitationLabel:          "Pozvánka:",
 		ErrorAllergies:           "Prosíme o stručný popis stravovacích požadavků každého hosta.",
 		ErrorArrival:             "Vyberte prosím, zda každý host přijede v pátek, nebo v sobotu.",
+		ErrorDeparture:           "Vyberte prosím den odjezdu pro každého zúčastněného hosta.",
 		ErrorAccommodation:       "Prosíme, vyberte, jak chcete řešit ubytování.",
+		ErrorInvitationEmail:     "Zadejte prosím platnou e-mailovou adresu.",
 		ErrorMessage:             "Prosíme, zkraťte svou zprávu.",
 		ErrorSave:                "Odpověď se nepodařilo uložit. Zkuste to prosím znovu.",
 		RSVPReceived:             "Odpověď přijata",
@@ -337,21 +384,27 @@ var translations = map[Language]Translation{
 		FridayDate:               "Freitag · 27. August",
 		SaturdayDate:             "Samstag · 28. August",
 		SundayDate:               "Sonntag · 29. August",
-		Arrival:                  "Ankunft und Einrichten",
-		Ceremony:                 "Trauung um 11:00",
-		LocalTime:                "Ortszeit",
-		Departure:                "Abreise",
+		Arrival:                  "Vorbereitungstag",
+		FridayDescription:        "Kommt ab 10:00 Uhr, helft uns beim Dekorieren und grillt am Abend mit uns.",
+		Ceremony:                 "Trautag",
+		SaturdayDescription:      "Frühstück steht bereit, danach folgen letzte Feinschliffe und die Vorbereitung auf die Trauung.",
+		Departure:                "Ein gemütlicher Sonntag",
+		SundayDescription:        "Schlaft euch aus, esst die restlichen Speisen auf und reist gegen 12:00 Uhr entspannt ab.",
 		FindUs:                   "Hier findet ihr uns",
 		Location:                 "Der Ort",
 		Country:                  "Tschechien",
 		GoogleMaps:               "In Google Maps öffnen",
 		FewDetails:               "Gut zu wissen",
-		Parking:                  "Parken",
-		ParkingDescription:       "Parkplätze gibt es auf der Wiese hinter der Location. Bequeme Schuhe für Gras sind empfehlenswert.",
+		GettingThere:             "Anreise",
+		ParkingDescription:       "Parkplätze gibt es auf der Wiese hinter der Location.",
+		BusDescription:           "Von Klatovy aus könnt ihr auch den Bus 921 nach Újezd u Plánice nehmen.",
+		BusTimetable:             "Busfahrplan ansehen",
 		Accommodation:            "Unterkunft",
-		AccommodationDescription: "Gebt uns bitte in eurer Rückmeldung Bescheid, wenn wir euch bei der Suche nach einer Unterkunft helfen sollen.",
-		Witnesses:                "Unsere Trauzeugen",
-		WitnessNames:             "Honzí und Anna",
+		AccommodationDescription: "Für jeden Gast gibt es eine Übernachtungsmöglichkeit. Eine davon ist direkt am Veranstaltungsort und ist für Braut, Bräutigam und die nahe Familie reserviert. Die andere liegt einige Häuser weiter und bietet einfache Stockbetten auf einem Pfadfinderlager.",
+		Witnesses:                "Fragen, Ideen oder Spiele?",
+		WitnessNames:             "Anna ist für deutsche Gäste da und Honzí für tschechische Gäste. Fragen zur Hochzeit, zum Programm oder Ideen für Spiele? Kontaktiert unsere Trauzeugen.",
+		BringWith:                "Was ihr mitbringen solltet",
+		BringDescription:         "Badesachen, bequeme Schuhe für die Wiese, eine Flasche Wein, die euch schmeckt, und gute Laune. Eure Anwesenheit ist das schönste Geschenk - wer uns etwas schenken möchte, darf sich gern mit einem Geldgeschenk beteiligen.",
 		Invited:                  "Ihr seid eingeladen",
 		InvitedSingle:            "Du bist eingeladen",
 		GreetingPrefix:           "Liebe",
@@ -365,12 +418,19 @@ var translations = map[Language]Translation{
 		GuestJoinPromptSingle:    "Sag uns Bescheid, ob du mit uns feiern kannst.",
 		Coming:                   "Ich komme",
 		ArrivalDay:               "Anreisetag",
+		DepartureDay:             "Abreisetag",
+		InvitationEmail:          "E-mail",
+		InvitationEmailOptional:  "(optional)",
 		Friday:                   "Freitag",
 		Saturday:                 "Samstag",
+		Sunday:                   "Sonntag",
 		Allergies:                "Allergien oder Ernährungswünsche",
 		AllergyPlaceholder:       "z. B. Nüsse, Gluten ...",
+		AccommodationVenue:       "Direkt am Veranstaltungsort",
+		AccommodationCamp:        "Auf dem Pfadfinderlager",
 		AccommodationOwn:         "Ich kümmere mich selbst um eine Unterkunft",
-		AccommodationHelp:        "Ich freue mich über Hilfe bei der Unterkunft",
+		AccommodationNone:        "Keine Unterkunft nötig",
+		RSVPHeading:              "Rückmeldung",
 		MessageLabel:             "Eine Nachricht an uns",
 		Optional:                 "(optional)",
 		MessagePlaceholder:       "Hinterlasst uns eine kleine Nachricht ...",
@@ -379,7 +439,9 @@ var translations = map[Language]Translation{
 		InvitationLabel:          "Einladung:",
 		ErrorAllergies:           "Bitte haltet die Angaben zu Allergien und Ernährungswünschen kurz.",
 		ErrorArrival:             "Bitte wählt aus, ob jeder teilnehmende Gast am Freitag oder Samstag anreist.",
+		ErrorDeparture:           "Bitte wählt einen Abreisetag für jeden teilnehmenden Gast.",
 		ErrorAccommodation:       "Bitte gebt an, wie ihr die Unterkunft organisieren möchtet.",
+		ErrorInvitationEmail:     "Bitte gebt eine gültige E-Mail-Adresse ein.",
 		ErrorMessage:             "Bitte haltet eure Nachricht kurz.",
 		ErrorSave:                "Eure Rückmeldung konnte nicht gespeichert werden. Bitte versucht es erneut.",
 		RSVPReceived:             "Rückmeldung erhalten",

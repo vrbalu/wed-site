@@ -166,6 +166,9 @@ func buildRSVPNotification(config smtpConfig, rsvp RSVP) []byte {
 			if guest.ArrivalDay != "" {
 				status += ", arriving " + guest.ArrivalDay
 			}
+			if guest.DepartureDay != "" {
+				status += ", departing " + guest.DepartureDay
+			}
 		}
 		fmt.Fprintf(&body, "- %s: %s\r\n", singleLine(guest.Name), status)
 		if guest.Allergies != "" {

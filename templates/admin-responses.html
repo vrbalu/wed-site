@@ -1,0 +1,152 @@
+{{ define "admin-responses.html" }}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit RSVP responses · Wedding admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: "DM Sans", sans-serif; }
+    .font-display { font-family: "Playfair Display", serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f7f4ef] text-stone-800">
+  <main class="mx-auto max-w-7xl px-5 py-10">
+    <header class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-[#356f60]">Wedding admin</p>
+        <h1 class="font-display mt-2 text-5xl text-stone-900">Guest responses</h1>
+      </div>
+      <nav class="flex gap-2 rounded-xl bg-white p-1 shadow-sm">
+        <a href="/admin" class="rounded-lg px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">Overview</a>
+        <a href="/admin/responses" class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white">Edit responses</a>
+        <a href="/" class="rounded-lg px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">Guest site</a>
+      </nav>
+    </header>
+
+    {{ if .Error }}
+    <p role="alert" class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ .Error }}</p>
+    {{ end }}
+
+    <section class="mb-8 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+      <h2 class="font-display text-2xl text-stone-900">Add invitation</h2>
+      <form method="post" class="mt-4 grid gap-3 md:grid-cols-2">
+        <input type="hidden" name="action" value="create">
+        <label class="text-sm font-medium">Invitation code
+          <input name="code" required maxlength="80" placeholder="JANE-DOE-4K2P" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 font-mono uppercase">
+        </label>
+        <label class="text-sm font-medium">Invitation name
+          <input name="couple_name" required maxlength="200" placeholder="Jane & Doe" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2">
+        </label>
+        <label class="text-sm font-medium">Email (optional)
+          <input type="email" name="email" maxlength="254" placeholder="jane@example.com" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2">
+        </label>
+        <label class="text-sm font-medium">Guest names, one per line
+          <textarea name="guests" required rows="2" placeholder="Jane&#10;Doe" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2"></textarea>
+        </label>
+        <div class="md:col-span-2"><button class="rounded-xl bg-[#356f60] px-4 py-2 text-sm font-semibold text-white hover:bg-[#28584d]">Add invitation</button></div>
+      </form>
+    </section>
+
+    <div class="grid gap-5 xl:grid-cols-2">
+      {{ range .Rows }}
+      {{ $formID := printf "edit-%s" .Invitation.Code }}
+      <article class="min-w-0 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
+        <form id="{{ $formID }}" method="post" class="space-y-5">
+          <input type="hidden" name="action" value="update">
+          <input type="hidden" name="old_code" value="{{ .Invitation.Code }}">
+
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#356f60]">Invitation</p>
+              <h2 class="mt-1 font-display text-2xl text-stone-900">{{ .Invitation.CoupleName }}</h2>
+            </div>
+            {{ if .RSVP }}<span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Response saved</span>{{ else }}<span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-500">No response</span>{{ end }}
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="block text-xs font-medium text-stone-500">Code
+              <input name="code" required maxlength="80" value="{{ .Invitation.Code }}" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 font-mono text-sm uppercase">
+            </label>
+            <label class="block text-xs font-medium text-stone-500">Invitation name
+              <input name="couple_name" required maxlength="200" value="{{ .Invitation.CoupleName }}" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            </label>
+            <label class="block text-xs font-medium text-stone-500 sm:col-span-2">Email (optional)
+              <input type="email" name="email" maxlength="254" value="{{ .Invitation.Email }}" placeholder="jane@example.com" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            </label>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <section class="min-w-0 space-y-3 rounded-2xl bg-stone-50 p-4">
+              <h3 class="text-sm font-semibold">Guests</h3>
+              {{ range $index, $guest := .Guests }}
+              <div class="space-y-2">
+                <label class="block text-xs font-medium text-stone-500">Guest {{ $guest.Name }}
+                  <input name="guest_name_{{ $index }}" maxlength="120" value="{{ $guest.Name }}" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm">
+                </label>
+                <label class="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="guest_attending_{{ $index }}" value="1" {{ if $guest.Attending }}checked{{ end }} class="accent-emerald-700"> Attending
+                </label>
+                <label class="block text-xs font-medium text-stone-500">{{ $guest.Name }}: allergies
+                  <input name="guest_allergies_{{ $index }}" maxlength="500" value="{{ $guest.Allergies }}" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm">
+                </label>
+                <div class="grid gap-2 sm:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2">
+                  <label class="block text-xs font-medium text-stone-500">{{ $guest.Name }}: arrival
+                    <select name="guest_arrival_day_{{ $index }}" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm">
+                      <option value="" {{ if not $guest.ArrivalDay }}selected{{ end }}>Not answered</option>
+                      <option value="friday" {{ if eq $guest.ArrivalDay "friday" }}selected{{ end }}>Friday</option>
+                      <option value="saturday" {{ if eq $guest.ArrivalDay "saturday" }}selected{{ end }}>Saturday</option>
+                    </select>
+                  </label>
+                  <label class="block text-xs font-medium text-stone-500">{{ $guest.Name }}: departure
+                    <select name="guest_departure_day_{{ $index }}" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm">
+                      <option value="" {{ if not $guest.DepartureDay }}selected{{ end }}>Not answered</option>
+                      <option value="saturday" {{ if eq $guest.DepartureDay "saturday" }}selected{{ end }}>Saturday</option>
+                      <option value="sunday" {{ if eq $guest.DepartureDay "sunday" }}selected{{ end }}>Sunday</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              {{ end }}
+              <label class="block text-xs font-medium text-stone-500">Add guests, one per line
+                <textarea name="new_guests" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-1.5 text-sm"></textarea>
+              </label>
+            </section>
+
+            <section class="min-w-0 space-y-3 rounded-2xl bg-[#f2f8f5] p-4">
+              <h3 class="text-sm font-semibold">RSVP details</h3>
+              <label class="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" name="has_response" value="1" {{ if .RSVP }}checked{{ end }} class="accent-rose-800"> Response saved
+              </label>
+              <label class="block text-xs font-medium text-stone-500">Accommodation
+                <select name="accommodation" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-2 text-sm">
+                  <option value="" {{ if not .RSVP }}selected{{ end }}>Not answered</option>
+                  <option value="at the location" {{ if .RSVP }}{{ if eq .RSVP.Accommodation "at the location" }}selected{{ end }}{{ end }}>At the location</option>
+                  <option value="scout campbase" {{ if .RSVP }}{{ if eq .RSVP.Accommodation "scout campbase" }}selected{{ end }}{{ end }}>Scout campbase</option>
+                  <option value="I will organise myself" {{ if .RSVP }}{{ if eq .RSVP.Accommodation "I will organise myself" }}selected{{ end }}{{ end }}>I will organise myself</option>
+                  <option value="no accommodation needed" {{ if .RSVP }}{{ if eq .RSVP.Accommodation "no accommodation needed" }}selected{{ end }}{{ end }}>No accommodation needed</option>
+                </select>
+              </label>
+              <label class="block text-xs font-medium text-stone-500">Message
+                <textarea name="message" maxlength="1000" rows="4" class="mt-1 w-full rounded-lg border border-stone-300 px-2 py-2 text-sm">{{ if .RSVP }}{{ .RSVP.Message }}{{ end }}</textarea>
+              </label>
+              {{ if .RSVP }}<p class="text-xs text-stone-500">Saved {{ .RSVP.SubmittedAt.Format "02 Jan 2006 15:04" }}</p>{{ end }}
+            </section>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
+            <button class="rounded-lg bg-stone-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-950">Save changes</button>
+            <button type="submit" formnovalidate formaction="/admin/responses" formmethod="post" name="action" value="delete" class="rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50" onclick="return confirm('Delete this invitation and its response?')">Delete invitation</button>
+          </div>
+        </form>
+      </article>
+      {{ end }}
+    </div>
+  </main>
+</body>
+</html>
+{{ end }}

@@ -34,9 +34,9 @@ type MemoryRepository struct {
 func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{
 		invitations: []Invitation{
-			{Code: "ALICE-BOB-7K2P", CoupleName: "Alice & Bob", Email: "alice@example.com", Guests: []string{"Alice", "Bob"}},
-			{Code: "CARLA-DAN-9M4Q", CoupleName: "Carla & Dan", Email: "carla@example.com", Guests: []string{"Carla", "Dan"}},
-			{Code: "EMMA-FELIX-3R8T", CoupleName: "Emma & Felix", Email: "emma@example.com", Guests: []string{"Emma", "Felix"}},
+			{Code: "ALICE-BOB-7K2P", CoupleName: "Alice & Bob", Guests: []string{"Alice", "Bob"}},
+			{Code: "CARLA-DAN-9M4Q", CoupleName: "Carla & Dan", Guests: []string{"Carla", "Dan"}},
+			{Code: "EMMA-FELIX-3R8T", CoupleName: "Emma & Felix", Guests: []string{"Emma", "Felix"}},
 		},
 		responses: map[string]RSVP{},
 	}
@@ -241,9 +241,9 @@ func (r *SQLiteRepository) migrate() error {
 	}
 
 	seed := []Invitation{
-		{Code: "ALICE-BOB-7K2P", CoupleName: "Alice & Bob", Email: "alice@example.com"},
-		{Code: "CARLA-DAN-9M4Q", CoupleName: "Carla & Dan", Email: "carla@example.com"},
-		{Code: "EMMA-FELIX-3R8T", CoupleName: "Emma & Felix", Email: "emma@example.com"},
+		{Code: "ALICE-BOB-7K2P", CoupleName: "Alice & Bob"},
+		{Code: "CARLA-DAN-9M4Q", CoupleName: "Carla & Dan"},
+		{Code: "EMMA-FELIX-3R8T", CoupleName: "Emma & Felix"},
 	}
 
 	for _, invitation := range seed {
@@ -255,7 +255,7 @@ func (r *SQLiteRepository) migrate() error {
 			`INSERT OR IGNORE INTO invitations (code, couple_name, email, guest_names) VALUES (?, ?, ?, ?)`,
 			invitation.Code,
 			invitation.CoupleName,
-			invitation.Email,
+			"",
 			string(guestNames),
 		); err != nil {
 			return fmt.Errorf("seed invitation %s: %w", invitation.Code, err)

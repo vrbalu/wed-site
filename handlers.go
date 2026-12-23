@@ -1,10 +1,12 @@
 package main
 
 import (
+	"encoding/csv"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
+	"net/mail"
 	"os"
 	"strings"
 	"time"
@@ -180,6 +182,19 @@ func submitRSVP(
 			)
 			return
 		}
+		departureDay := strings.TrimSpace(r.FormValue(fmt.Sprintf("guest_%d_departure_day", i)))
+		if attending && departureDay != "saturday" && departureDay != "sunday" {
+			renderGuestPage(
+				w,
+				r,
+				"rsvp.html",
+				PageData{
+					Invitation: &invitation,
+					ErrorKey:   errorDeparture,
+				},
+			)
+			return
+		}
 		allergies := strings.TrimSpace(
 			r.FormValue(fmt.Sprintf("guest_%d_allergies", i)),
 		)
@@ -207,10 +222,11 @@ func submitRSVP(
 		}
 
 		guests = append(guests, Guest{
-			Name:       guestName,
-			Attending:  attending,
-			Allergies:  allergies,
-			ArrivalDay: arrivalDay,
+			Name:         guestName,
+			Attending:    attending,
+			Allergies:    allergies,
+			ArrivalDay:   arrivalDay,
+			DepartureDay: departureDay,
 		})
 	}
 
@@ -218,10 +234,32 @@ func submitRSVP(
 	// Other fields
 	// -----------------------------------------------
 
+	invitationEmail := strings.TrimSpace(r.FormValue("invitation_email"))
+	if len(invitationEmail) > 254 {
+		renderGuestPage(w, r, "rsvp.html", PageData{
+			Invitation: &invitation,
+			ErrorKey:   errorInvitationEmail,
+		})
+		return
+	}
+	if invitationEmail != "" {
+		address, err := mail.ParseAddress(invitationEmail)
+		if err != nil || address.Address != invitationEmail {
+			renderGuestPage(w, r, "rsvp.html", PageData{
+				Invitation: &invitation,
+				ErrorKey:   errorInvitationEmail,
+			})
+			return
+		}
+	}
+
 	accommodation := strings.TrimSpace(
 		r.FormValue("accommodation"),
 	)
-	if accommodation != "I will organise myself" &&
+	if accommodation != "at the location" &&
+		accommodation != "scout campbase" &&
+		accommodation != "I will organise myself" &&
+		accommodation != "no accommodation needed" &&
 		accommodation != "If you find me place, it will be awsome!" {
 		renderGuestPage(
 			w,
@@ -266,6 +304,20 @@ func submitRSVP(
 		Message:       message,
 		SubmittedAt:   time.Now(),
 		Guests:        guests,
+	}
+
+	invitation.Email = invitationEmail
+	if err := repo.UpdateInvitation(invitation.Code, invitation); err != nil {
+		renderGuestPage(
+			w,
+			r,
+			"rsvp.html",
+			PageData{
+				Invitation: &invitation,
+				ErrorKey:   errorSave,
+			},
+		)
+		return
 	}
 
 	if err := repo.SaveRSVP(rsvp); err != nil {
@@ -383,16 +435,42 @@ func adminHandler(
 		return
 	}
 
+	if r.URL.Path == "/admin/allergies.csv" {
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", "GET")
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		data := buildAdminData("")
+		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+		w.Header().Set("Content-Disposition", `attachment; filename="allergies-by-guest.csv"`)
+		writer := csv.NewWriter(w)
+		_ = writer.Write([]string{"Guest", "Allergies or dietary needs"})
+		for _, allergy := range data.Allergies {
+			_ = writer.Write([]string{allergy.Name, allergy.Needs})
+		}
+		writer.Flush()
+		return
+	}
+
 	if r.Method == http.MethodPost {
 		if err := r.ParseForm(); err != nil {
 			http.Error(w, "Invalid form submission", http.StatusBadRequest)
 			return
 		}
 		if err := handleAdminAction(r); err != nil {
-			renderAdmin(w, err.Error())
+			if r.URL.Path == "/admin/responses" {
+				renderAdminResponses(w, err.Error())
+			} else {
+				renderAdmin(w, err.Error())
+			}
 			return
 		}
-		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		if r.URL.Path == "/admin/responses" {
+			http.Redirect(w, r, "/admin/responses", http.StatusSeeOther)
+		} else {
+			http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		}
 		return
 	}
 	if r.Method != http.MethodGet {
@@ -400,21 +478,28 @@ func adminHandler(
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	if r.URL.Path == "/admin/responses" {
+		renderAdminResponses(w, "")
+		return
+	}
 	renderAdmin(w, "")
 }
 
-func renderAdmin(w http.ResponseWriter, adminError string) {
+func buildAdminData(adminError string) AdminData {
 
 	invitations = repo.ListInvitations()
 	data := AdminData{
 		TotalInvitations: len(invitations),
 		Error:            adminError,
 	}
+	accommodationCounts := map[string]int{}
+	allergies := []AdminAllergy{}
 
 	for _, invitation := range invitations {
 		row := AdminRow{
 			Invitation: invitation,
 		}
+		data.TotalGuests += len(invitationGuestNames(invitation))
 
 		if rsvp, ok := repo.GetRSVP(invitation.Code); ok {
 			data.Responses++
@@ -434,11 +519,13 @@ func renderAdmin(w http.ResponseWriter, adminError string) {
 				guest.Attending = response.Attending
 				guest.Allergies = response.Allergies
 				guest.ArrivalDay = response.ArrivalDay
+				guest.DepartureDay = response.DepartureDay
 			}
 			row.Guests = append(row.Guests, guest)
 		}
 
 		if row.RSVP != nil {
+			accommodationCounts[row.RSVP.Accommodation]++
 
 			if row.RSVP.Attending {
 				data.AttendingCouples++
@@ -447,6 +534,24 @@ func renderAdmin(w http.ResponseWriter, adminError string) {
 			for _, guest := range row.RSVP.Guests {
 				if guest.Attending {
 					data.AttendingGuests++
+					switch guest.ArrivalDay {
+					case "friday":
+						data.FridayGuests++
+					case "saturday":
+						data.SaturdayGuests++
+					}
+					if guest.DepartureDay == "saturday" {
+						data.SaturdayDepartures++
+					}
+					if guest.DepartureDay == "sunday" {
+						data.SundayDepartures++
+					}
+					if strings.TrimSpace(guest.Allergies) != "" {
+						allergies = append(allergies, AdminAllergy{
+							Name:  guest.Name,
+							Needs: guest.Allergies,
+						})
+					}
 				}
 			}
 		}
@@ -457,10 +562,29 @@ func renderAdmin(w http.ResponseWriter, adminError string) {
 		)
 	}
 
+	data.Accommodations = []AdminCount{
+		{Label: "At the location", Value: accommodationCounts["at the location"]},
+		{Label: "Scout campbase", Value: accommodationCounts["scout campbase"]},
+		{Label: "I organise my own", Value: accommodationCounts["I will organise myself"]},
+		{Label: "No accommodation needed", Value: accommodationCounts["no accommodation needed"]},
+	}
+	data.Allergies = allergies
+	return data
+}
+
+func renderAdmin(w http.ResponseWriter, adminError string) {
 	render(
 		w,
 		"admin.html",
-		data,
+		buildAdminData(adminError),
+	)
+}
+
+func renderAdminResponses(w http.ResponseWriter, adminError string) {
+	render(
+		w,
+		"admin-responses.html",
+		buildAdminData(adminError),
 	)
 }
 
@@ -502,11 +626,16 @@ func handleAdminAction(r *http.Request) error {
 				if arrivalDay != "" && arrivalDay != "friday" && arrivalDay != "saturday" {
 					return fmt.Errorf("Choose a valid guest arrival day.")
 				}
+				departureDay := strings.TrimSpace(r.FormValue(fmt.Sprintf("guest_departure_day_%d", i)))
+				if departureDay != "" && departureDay != "saturday" && departureDay != "sunday" {
+					return fmt.Errorf("Choose a valid guest departure day.")
+				}
 				responseGuests = append(responseGuests, Guest{
-					Name:       name,
-					Attending:  r.FormValue(fmt.Sprintf("guest_attending_%d", i)) == "1",
-					Allergies:  guestAllergies,
-					ArrivalDay: arrivalDay,
+					Name:         name,
+					Attending:    r.FormValue(fmt.Sprintf("guest_attending_%d", i)) == "1",
+					Allergies:    guestAllergies,
+					ArrivalDay:   arrivalDay,
+					DepartureDay: departureDay,
 				})
 			}
 
@@ -530,7 +659,12 @@ func handleAdminAction(r *http.Request) error {
 				guests = append(guests, guest)
 			}
 			accommodation := strings.TrimSpace(r.FormValue("accommodation"))
-			if accommodation != "" && accommodation != "I will organise myself" && accommodation != "If you find me place, it will be awsome!" {
+			if accommodation != "" &&
+				accommodation != "at the location" &&
+				accommodation != "scout campbase" &&
+				accommodation != "I will organise myself" &&
+				accommodation != "no accommodation needed" &&
+				accommodation != "If you find me place, it will be awsome!" {
 				return fmt.Errorf("Choose a valid accommodation response.")
 			}
 			message := strings.TrimSpace(r.FormValue("message"))
@@ -580,6 +714,12 @@ func invitationFromForm(r *http.Request) (Invitation, error) {
 	}
 	if len(invitation.Code) > 80 || len(invitation.CoupleName) > 200 || len(invitation.Email) > 254 {
 		return Invitation{}, fmt.Errorf("Invitation code, name, or email is too long.")
+	}
+	if invitation.Email != "" {
+		address, err := mail.ParseAddress(invitation.Email)
+		if err != nil || address.Address != invitation.Email {
+			return Invitation{}, fmt.Errorf("Please enter a valid email address.")
+		}
 	}
 	for _, character := range invitation.Code {
 		if (character < 'A' || character > 'Z') && (character < '0' || character > '9') && character != '-' {

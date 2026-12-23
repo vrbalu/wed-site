@@ -21,7 +21,9 @@ func main() {
 	mux.HandleFunc("/static/wedding.ics", calendarHandler)
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("/admin/login", adminLoginHandler)
+	mux.HandleFunc("/admin/allergies.csv", adminHandler)
 	mux.HandleFunc("/admin", adminHandler)
+	mux.HandleFunc("/admin/responses", adminHandler)
 
 	port := os.Getenv("PORT")
 	if port == "" {

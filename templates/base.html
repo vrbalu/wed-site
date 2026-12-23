@@ -82,15 +82,17 @@
         <li class="border-l-2 border-[#94cbb8] pl-4">
           <p class="text-sm font-semibold uppercase tracking-wider text-[#356f60]">{{ .Text.FridayDate }}</p>
           <p class="mt-2 font-semibold text-stone-900">{{ .Text.Arrival }}</p>
+          <p class="mt-1 text-sm text-stone-600">{{ .Text.FridayDescription }}</p>
         </li>
         <li class="border-l-2 border-[#94cbb8] pl-4">
           <p class="text-sm font-semibold uppercase tracking-wider text-[#356f60]">{{ .Text.SaturdayDate }}</p>
           <p class="mt-2 font-semibold text-stone-900">{{ .Text.Ceremony }}</p>
-          <p class="mt-1 text-sm text-stone-600">{{ .Text.LocalTime }}</p>
+          <p class="mt-2 text-sm text-stone-600">{{ .Text.SaturdayDescription }}</p>
         </li>
         <li class="border-l-2 border-[#94cbb8] pl-4">
           <p class="text-sm font-semibold uppercase tracking-wider text-[#356f60]">{{ .Text.SundayDate }}</p>
           <p class="mt-2 font-semibold text-stone-900">{{ .Text.Departure }}</p>
+          <p class="mt-1 text-sm text-stone-600">{{ .Text.SundayDescription }}</p>
         </li>
       </ol>
     </div>
@@ -123,16 +125,20 @@
     <h2 id="details-title" class="font-display mt-2 text-3xl text-stone-900">{{ .Text.NavDetails }}</h2>
     <div class="mt-7 grid gap-7 border-t border-stone-200 pt-6 sm:grid-cols-3 sm:gap-8">
       <div>
-        <h3 class="font-semibold text-stone-900">{{ .Text.Parking }}</h3>
+        <h3 class="font-semibold text-stone-900">{{ .Text.GettingThere }}</h3>
         <p class="mt-2 leading-relaxed text-stone-600">{{ .Text.ParkingDescription }}</p>
+        <p class="mt-2 leading-relaxed text-stone-600">
+          {{ .Text.BusDescription }}
+          <a class="font-semibold text-[#356f60] underline decoration-[#94cbb8] underline-offset-4 hover:text-[#23483f]" href="https://idos.cz/vlakyautobusymhdvse/spojeni/vysledky/?f=Klatovy&amp;fc=1&amp;t=%C3%9Ajezd%20u%20Pl%C3%A1nice&amp;tc=1" target="_blank" rel="noreferrer">{{ .Text.BusTimetable }}</a>
+        </p>
       </div>
       <div>
         <h3 class="font-semibold text-stone-900">{{ .Text.Accommodation }}</h3>
         <p class="mt-2 leading-relaxed text-stone-600">{{ .Text.AccommodationDescription }}</p>
       </div>
       <div>
-        <h3 class="font-semibold text-stone-900">{{ .Text.Witnesses }}</h3>
-        <p class="mt-2 leading-relaxed text-stone-600">{{ .Text.WitnessNames }}</p>
+        <h3 class="font-semibold text-stone-900">{{ .Text.BringWith }}</h3>
+        <p class="mt-2 leading-relaxed text-stone-600">{{ .Text.BringDescription }}</p>
       </div>
     </div>
   </section>

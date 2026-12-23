@@ -90,9 +90,22 @@ func TestRenderRSVPPageWithoutSavedRSVP(t *testing.T) {
 		"28 August",
 		"Statek &Uacute;jezd u Pl&aacute;nice",
 		"field behind the venue",
-		"Honzí and Anna",
+		"Getting there",
+		"bus 921 from Klatovy",
+		"Check bus times",
+		"https://idos.cz/vlakyautobusymhdvse/spojeni/vysledky/",
+		"comfortable shoes for walking on grass",
+		"honzi@example.com",
 		"/static/wedding.ics",
 		"?code=ALICE-BOB-7K2P",
+		"At the location",
+		"At the scout campbase",
+		"No accommodation needed",
+		"Departure day",
+		"RSVP",
+		"Pack for the weekend",
+		"Questions, ideas, or games?",
+		"anna@example.com",
 	} {
 		if !strings.Contains(rr.Body.String(), expected) {
 			t.Errorf("rsvp page body missing %q", expected)
@@ -124,14 +137,18 @@ func TestRSVPUsesStoredGuestRosterForDisplayAndSubmission(t *testing.T) {
 	}
 
 	form := url.Values{
-		"code":                {invitation.Code},
-		"guest_0_attending":   {"Carla"},
-		"guest_1_attending":   {"Dan"},
-		"guest_2_attending":   {"Baby"},
-		"guest_0_arrival_day": {"friday"},
-		"guest_1_arrival_day": {"saturday"},
-		"guest_2_arrival_day": {"friday"},
-		"accommodation":       {"I will organise myself"},
+		"code":                  {invitation.Code},
+		"guest_0_attending":     {"Carla"},
+		"guest_1_attending":     {"Dan"},
+		"guest_2_attending":     {"Baby"},
+		"guest_0_arrival_day":   {"friday"},
+		"guest_1_arrival_day":   {"saturday"},
+		"guest_2_arrival_day":   {"friday"},
+		"guest_0_departure_day": {"sunday"},
+		"guest_1_departure_day": {"saturday"},
+		"guest_2_departure_day": {"sunday"},
+		"invitation_email":      {"guests@example.com"},
+		"accommodation":         {"I will organise myself"},
 	}
 	request := httptest.NewRequest(http.MethodPost, "/rsvp", strings.NewReader(form.Encode()))
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -147,6 +164,13 @@ func TestRSVPUsesStoredGuestRosterForDisplayAndSubmission(t *testing.T) {
 	}
 	if saved.Guests[0].ArrivalDay != "friday" || saved.Guests[1].ArrivalDay != "saturday" {
 		t.Fatalf("guest arrival days were not saved: %+v", saved.Guests)
+	}
+	if saved.Guests[0].DepartureDay != "sunday" || saved.Guests[1].DepartureDay != "saturday" {
+		t.Fatalf("guest departure days were not saved: %+v", saved.Guests)
+	}
+	updatedInvitation, ok := repo.FindInvitation(invitation.Code)
+	if !ok || updatedInvitation.Email != "guests@example.com" {
+		t.Fatalf("invitation email was not saved: %+v, found=%v", updatedInvitation, ok)
 	}
 }
 
@@ -357,9 +381,11 @@ func TestSubmitRSVPStoresPerGuestAttendanceAndAllergies(t *testing.T) {
 	form.Set("guest_0_attending", "Alice")
 	form.Set("guest_0_allergies", "Peanuts")
 	form.Set("guest_0_arrival_day", "friday")
+	form.Set("guest_0_departure_day", "sunday")
 	form.Set("guest_1_attending", "Bob")
 	form.Set("guest_1_allergies", "Gluten")
 	form.Set("guest_1_arrival_day", "saturday")
+	form.Set("guest_1_departure_day", "saturday")
 	form.Set("accommodation", "I will organise myself")
 	form.Set("message", "Thanks!")
 
@@ -399,6 +425,9 @@ func TestSubmitRSVPStoresPerGuestAttendanceAndAllergies(t *testing.T) {
 	if stored.Guests[0].ArrivalDay != "friday" || stored.Guests[1].ArrivalDay != "saturday" {
 		t.Fatalf("arrival days were not saved correctly: %+v", stored.Guests)
 	}
+	if stored.Guests[0].DepartureDay != "sunday" || stored.Guests[1].DepartureDay != "saturday" {
+		t.Fatalf("departure days were not saved correctly: %+v", stored.Guests)
+	}
 }
 
 func TestSubmitRSVPNotifiesAfterSavingEvenWhenEmailFails(t *testing.T) {
@@ -418,10 +447,11 @@ func TestSubmitRSVPNotifiesAfterSavingEvenWhenEmailFails(t *testing.T) {
 		return errors.New("temporary SMTP failure")
 	}
 	form := url.Values{
-		"code":                {"ALICE-BOB-7K2P"},
-		"guest_0_attending":   {"Alice"},
-		"guest_0_arrival_day": {"friday"},
-		"accommodation":       {"I will organise myself"},
+		"code":                  {"ALICE-BOB-7K2P"},
+		"guest_0_attending":     {"Alice"},
+		"guest_0_arrival_day":   {"friday"},
+		"guest_0_departure_day": {"sunday"},
+		"accommodation":         {"I will organise myself"},
 	}
 	request := httptest.NewRequest(http.MethodPost, "/rsvp", strings.NewReader(form.Encode()))
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -512,7 +542,6 @@ func TestSQLiteInvitationCRUDKeepsResponseOnCodeChange(t *testing.T) {
 	invitation := Invitation{
 		Code:       "TEST-GUEST-1",
 		CoupleName: "Test Guest",
-		Email:      "test@example.com",
 		Guests:     []string{"Test", "Guest"},
 	}
 	if err := repository.SaveInvitation(invitation); err != nil {
@@ -604,10 +633,40 @@ func TestAdminCRUDHandlers(t *testing.T) {
 	if getResponse.Code != http.StatusOK {
 		t.Fatalf("admin page returned %d: %s", getResponse.Code, getResponse.Body.String())
 	}
-	for _, expected := range []string{"Add invitation", "Save changes", "Delete invitation", "guest_name_0", "guest_arrival_day_0"} {
+	for _, expected := range []string{"Weekend overview", "Guests in total", "Arriving Friday", "Arriving Saturday", "Departing Saturday", "Departing Sunday", "Accommodation", "Allergies by guest", "Download CSV", "Edit responses"} {
 		if !strings.Contains(getResponse.Body.String(), expected) {
 			t.Errorf("admin page is missing %q", expected)
 		}
+	}
+
+	editRequest := httptest.NewRequest(http.MethodGet, "/admin/responses", nil)
+	editRequest.AddCookie(&http.Cookie{Name: "wedding_admin", Value: "authenticated"})
+	editResponse := httptest.NewRecorder()
+	adminHandler(editResponse, editRequest)
+	if editResponse.Code != http.StatusOK {
+		t.Fatalf("admin responses page returned %d: %s", editResponse.Code, editResponse.Body.String())
+	}
+	for _, expected := range []string{"Add invitation", "Save changes", "Delete invitation", "guest_name_0", "guest_arrival_day_0", "guest_departure_day_0", "At the location", "Scout campbase", "No accommodation needed"} {
+		if !strings.Contains(editResponse.Body.String(), expected) {
+			t.Errorf("admin responses page is missing %q", expected)
+		}
+	}
+	if strings.Contains(editResponse.Body.String(), "overflow-x-auto") || strings.Contains(editResponse.Body.String(), "min-w-[1280px]") {
+		t.Error("admin responses page should not use a wide scrolling table")
+	}
+
+	csvRequest := httptest.NewRequest(http.MethodGet, "/admin/allergies.csv", nil)
+	csvRequest.AddCookie(&http.Cookie{Name: "wedding_admin", Value: "authenticated"})
+	csvResponse := httptest.NewRecorder()
+	adminHandler(csvResponse, csvRequest)
+	if csvResponse.Code != http.StatusOK {
+		t.Fatalf("allergy CSV returned %d: %s", csvResponse.Code, csvResponse.Body.String())
+	}
+	if got := csvResponse.Header().Get("Content-Disposition"); got != `attachment; filename="allergies-by-guest.csv"` {
+		t.Errorf("unexpected CSV download header: %q", got)
+	}
+	if !strings.Contains(csvResponse.Body.String(), "Guest,Allergies or dietary needs") {
+		t.Errorf("allergy CSV is missing headers: %s", csvResponse.Body.String())
 	}
 
 	postAdminForm(t, url.Values{
@@ -619,28 +678,32 @@ func TestAdminCRUDHandlers(t *testing.T) {
 	})
 
 	postAdminForm(t, url.Values{
-		"action":              {"update"},
-		"old_code":            {"NEW-GUEST-123"},
-		"code":                {"UPDATED-GUEST-123"},
-		"couple_name":         {"Updated Guest"},
-		"email":               {"updated@example.com"},
-		"guest_name_0":        {"New"},
-		"guest_attending_0":   {"1"},
-		"guest_allergies_0":   {"Nuts"},
-		"guest_arrival_day_0": {"saturday"},
-		"guest_name_1":        {""},
-		"new_guests":          {"Pat"},
-		"has_response":        {"1"},
-		"accommodation":       {"I will organise myself"},
-		"message":             {"Edited by admin"},
+		"action":                {"update"},
+		"old_code":              {"NEW-GUEST-123"},
+		"code":                  {"UPDATED-GUEST-123"},
+		"couple_name":           {"Updated Guest"},
+		"email":                 {"updated@example.com"},
+		"guest_name_0":          {"New"},
+		"guest_attending_0":     {"1"},
+		"guest_allergies_0":     {"Nuts"},
+		"guest_arrival_day_0":   {"saturday"},
+		"guest_departure_day_0": {"sunday"},
+		"guest_name_1":          {""},
+		"new_guests":            {"Pat"},
+		"has_response":          {"1"},
+		"accommodation":         {"I will organise myself"},
+		"message":               {"Edited by admin"},
 	})
 
 	updated, ok := repo.FindInvitation("UPDATED-GUEST-123")
 	if !ok || len(updated.Guests) != 2 || updated.Guests[1] != "Pat" {
 		t.Fatalf("admin update did not replace invitation roster: %+v, found=%v", updated, ok)
 	}
+	if updated.Email != "updated@example.com" {
+		t.Fatalf("admin update did not save invitation email: %q", updated.Email)
+	}
 	rsvp, ok := repo.GetRSVP(updated.Code)
-	if !ok || !rsvp.Attending || rsvp.GuestCount != 1 || rsvp.Guests[0].Allergies != "Nuts" || rsvp.Guests[0].ArrivalDay != "saturday" || rsvp.Message != "Edited by admin" {
+	if !ok || !rsvp.Attending || rsvp.GuestCount != 1 || rsvp.Guests[0].Allergies != "Nuts" || rsvp.Guests[0].ArrivalDay != "saturday" || rsvp.Guests[0].DepartureDay != "sunday" || rsvp.Message != "Edited by admin" {
 		t.Fatalf("admin update did not save response: %+v, found=%v", rsvp, ok)
 	}
 
@@ -649,7 +712,6 @@ func TestAdminCRUDHandlers(t *testing.T) {
 		"old_code":     {"UPDATED-GUEST-123"},
 		"code":         {"UPDATED-GUEST-123"},
 		"couple_name":  {"Updated Guest"},
-		"email":        {"updated@example.com"},
 		"guest_name_0": {"New"},
 		"guest_name_1": {"Pat"},
 	})
